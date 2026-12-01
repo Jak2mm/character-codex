@@ -47,7 +47,9 @@ Character Codex grew out of the [3.5 Character Codex](https://github.com/Jak2mm/
 - **Mentioned in, and renaming.** Every NPC, player, location, faction, religion and map lists the notes, quests and cards that name it, and clicking one jumps there. Rename one and every place its name was written changes too, so the links keep working.
 - **Healing.** Healing potions, items and cure spells ask whether to roll for you or let you type your own dice total, and who's healed. Combat & Effects has a Potions & oils box.
 - **Item cards.** The Items page has Full view (a full-width box per item with a picture you click to enlarge, upload, adjust or reset) and Compact view (one line each). Default pictures show for many items (src/item-art). A type icon sits on each item's corner, coloured by its 3.5 tier: Minor, Medium, Major or Artifact (Mundane for non-magic items), worked out from the 3.5 rules until you choose one.
-- **+1 weapons and armor.** Weapons, armor and shields can be made masterwork or +1 to +5 from their card; the name, price and attack or AC follow the 3.5 rules.
+- **+1 weapons and armor.** Weapons, armor and shields can be made masterwork or +1 to +5 from their card; the name, price and attack or AC follow the 3.5 rules. The Add item list offers the same choice before you add one.
+- **Mundane items.** A quick list at the bottom of the Items page for everyday things (name, quantity, weight, cost), with + to add more.
+- **Religion symbols.** Default holy symbol pictures (src/rel-art) appear on a religion once you add it, and a close match to a known name is offered as the spelling.
 - **Item icons.** Over 50 icons chosen from each item's name (sword, axe, bow, helm, boots, potion, ring, rope…), coin icons on the Money boxes, and item-style cards in the Gear box.
 - **UI scale.** Options → Customise zooms the whole app on that device, 75% to 150%.
 - **Experience and items.** Add XP gained to your total (with undo). Items can be sorted by type, location, name, weight or value, with a colour for each kind of item.
