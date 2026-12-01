@@ -20,6 +20,7 @@ function itemSlotKind(it){
   const L = it.lib ? libById(it.lib) : null;
   if (L){ if (L.kind === 'ammo') return null; if (L.kind === 'armor') return 'body'; if (L.kind === 'shield') return 'shield'; if (L.slot) return L.slot === 'none' ? null : L.slot; }
   const nm = it.n || '';
+  { const g = baseGear(nm); if (g && g.kind === 'shield') return 'shield'; if (g && g.kind === 'armor') return 'body'; }
   if (it.t === 'armor' || IDX.armor.get(nm.toLowerCase())){ const a = IDX.armor.get(nm.toLowerCase()); if (a && /shield|buckler/i.test(a.n)) return 'shield'; if (a && !/spikes|gauntlet, locked/i.test(a.n)) return 'body'; }
   const m = SRD.magic.find(x => x.n.toLowerCase() === nm.toLowerCase());
   if (m && m.cat === 'Ring') return 'ring'; if (m && m.cat === 'Specific Armor/Shield') return /shield/i.test(nm) ? 'shield' : 'body';
@@ -32,6 +33,7 @@ const slotMatches = (kind, slot) => kind === slot || (kind === 'ring' && (slot =
 function slotItem(c, slot){ return c.items.find(i => i.slot === slot); }
 function armorStatsFor(it){
   const L = it.lib ? libById(it.lib) : null; if (L && (L.kind === 'armor' || L.kind === 'shield')) return armorSlot(L);
+  const g = baseGear(it.n); if (g && g.kind !== 'weapon') return gearArmorStats(g, it.n);
   const d = IDX.armor.get(String(it.n).toLowerCase());
   if (d) return {n:d.n, bonus:parseSigned(d.ac) || 0, enh:0, mdx: /shield|buckler/i.test(d.n) ? undefined : parseSigned(d.mdx), acp:parseSigned(d.acp) || 0, asf:parseSigned(d.asf) || 0};
   return {n:it.n, bonus:0, enh:0, mdx:'', acp:0, asf:0}; // named magic armor: stats typed by hand
@@ -49,7 +51,7 @@ function equipToSlot(c, it, slot){
   if (it.slot && it.slot !== slot) unequipSlot(c, it.slot, true);
   const old = slotItem(c, slot); if (old && old.id !== it.id){ unequipSlot(c, slot, true); toast(`Swapped <b>${esc(old.n)}</b> (now carried) for <b>${esc(it.n)}</b>.`); }
   it.slot = slot; it.loc = 'equipped';
-  const isArmor = slot === 'body' && (IDX.armor.get(it.n.toLowerCase()) || (it.lib && (libById(it.lib) || {}).kind === 'armor') || /\b(armor|mail|plate|breastplate|chain shirt)\b/i.test(it.n));
+  const isArmor = slot === 'body' && (IDX.armor.get(it.n.toLowerCase()) || (baseGear(it.n) || {}).kind === 'armor' || (it.lib && (libById(it.lib) || {}).kind === 'armor') || /\b(armor|mail|plate|breastplate|chain shirt)\b/i.test(it.n));
   if (isArmor){ const s = armorStatsFor(it); c.armor = {n:it.n, bonus:s.bonus, enh:s.enh, mdx: s.mdx ?? '', acp:s.acp, asf:s.asf, lib:it.lib}; }
   else if (slot === 'body' && c.armor.n) c.armor = {n:'', bonus:0, enh:0, mdx:'', acp:0, asf:0};
   if (slot === 'shield'){ const s = armorStatsFor(it); c.shield = {n:it.n, bonus:s.bonus, enh:s.enh, acp:s.acp, asf:s.asf, lib:it.lib};
@@ -82,7 +84,7 @@ function renderGearPanel(c){
     return `<div class="slot-card ${it ? 'full' : ''}" ${it ? `style="--rc:${RARITY[r][1]}"` : ''}>${icon}<div class="slot-h"><span class="slot-l">${esc(label)}</span>
         <span class="row" style="gap:2px">${it ? `<button class="btn ghost sm" data-act="slotEdit" data-id="${it.id}" title="Bonuses / item">Edit</button><button class="btn ghost sm" data-act="unslot" data-slot="${k}" aria-label="Take off ${esc(it.n)}">✕</button>` : ''}<button class="btn sm" data-act="slotPick" data-slot="${k}">${it ? 'Change' : 'Equip'}</button></span></div>
       <div class="slot-main">${it ? `<button class="ipic ${own ? 'own' : ''}" data-act="itemPicView" data-id="${it.id}" title="Show picture" aria-label="Show picture of ${esc(it.n)}">${itemPic(it)}</button>` : ''}
-        <div class="slot-txt"><div class="slot-n">${name}</div>${it ? `<div class="slot-r" style="color:${RARITY[r][1]}">${RARITY[r][0]}</div>` : ''}
+        <div class="slot-txt"><div class="slot-n">${name}</div>${it ? `<div class="slot-r" style="color:${RARITY[r][2]}">${RARITY[r][0]}</div>` : ''}
         ${live.length ? `<div class="bchips">${bonusChips(live, st)}</div>` : ''}${extras ? `<div class="hint">${esc(extras)}</div>` : ''}</div></div>${armorFields}</div>`;
   }).join('');
   return panel('Gear', `<div class="slot-grid">${cards}</div>

@@ -2,7 +2,20 @@
 function stat(pairs){ const r = pairs.filter(p => p[1] !== undefined && p[1] !== null && p[1] !== ''); if (!r.length) return '';
   return '<dl class="statblock">' + r.map(p => `<dt>${esc(p[0])}</dt><dd>${esc(p[1])}</dd>`).join('') + '</dl>'; }
 function textToHtml(t){ return String(t || '').split(/\n\s*\n/).map(p => `<p>${esc(p).replace(/\n/g, '<br>')}</p>`).join(''); }
+// item info with its default picture, and "+1" / masterwork versions of SRD weapons and armor
+const ART_REF_TYPES = ['item', 'weapon', 'armor', 'gear', 'magic', 'consumable', 'custom'];
 function getRef(type, name){
+  let r = getRefBase(type, name); if (!ART_REF_TYPES.includes(type)) return r;
+  if (!r && type === 'item'){ const g = baseGear(name); if (g && (g.mw || g.plus)){ const b = getRefBase(g.kind === 'weapon' ? 'weapon' : 'armor', g.x.n);
+    if (b) r = {...b, title: String(name), sub: b.sub + (g.plus ? ` · +${g.plus} enhancement` : ' · masterwork'), html: `<p class="ienh-ref"><b>${g.plus ? '+' + g.plus : 'Masterwork'}:</b> ${esc(enhNote(g))}</p>` + b.html}; } }
+  if (!r && (type === 'item' || type === 'magic')){ const m = magicFor(name); if (m){ const b = getRefBase('magic', m.n); const vp = variantPrice(m, name);
+    if (b) r = {...b, title: String(name), sub: b.sub + (vp ? ' · ' + Math.round(vp).toLocaleString() + ' gp' : '')}; } }
+  if (r){ const L = type === 'custom' ? libById(name) : null;
+    const art = L ? (itemArt(L.n) || itemArt((L.wpn || {}).base) || itemArt((L.arm || {}).base)) : itemArt(r.title) || itemArt(name);
+    if (art) r = {...r, html: `<img class="ref-art" src="${art}" alt="">` + r.html}; }
+  return r;
+}
+function getRefBase(type, name){
   if (!name) return null; const k = String(name).toLowerCase(); let x;
   switch (type){
     case 'spell':
@@ -50,7 +63,7 @@ function getRef(type, name){
       return {title:x.n, sub:`${kind} · ${x.sp}`, html: stat([['Spell', x.sp + (x.plus ? ' ' + x.plus : '')], ['Caster level', x.cl], ['Price', x.price], ['Charges', x.charges || ''], ['Use', x.k === 'wand' ? 'Standard action; spell trigger (must have the spell on your class list, or Use Magic Device)' : x.k === 'oil' ? 'Standard action to apply to an item or creature; one use' : 'Standard action to drink; provokes attacks of opportunity; one use'], ['Note', x.note]])
         + (sp ? `<div class="rt"><p><b>${esc(sp.n)}</b> · ${esc(sp.sch)}</p>${sp.d}</div>` : '')}; }
     case 'item': {
-      for (const t of ['weapon','armor','gear','magic','consumable']){ const r = getRef(t, name); if (r) return r; }
+      for (const t of ['weapon','armor','gear','magic','consumable']){ const r = getRefBase(t, name); if (r) return r; }
       const L = libByName('item', name); return L ? customRef(L) : null; }
     case 'custom': { const L = libById(name); return L ? customRef(L) : null; }
     case 'bd': {

@@ -3,7 +3,7 @@
 function weaponBase(a){
   const L = a.lib ? libById(a.lib) : null; if (L && L.wpn && L.wpn.base) return IDX.weapons.get(L.wpn.base.toLowerCase());
   const mw = MAGIC_WEAPONS[normKey(a.n)]; if (mw) return IDX.weapons.get(mw.base.toLowerCase());
-  return IDX.weapons.get(String(a.n || '').toLowerCase()) || null;
+  return IDX.weapons.get(String(a.n || '').toLowerCase()) || ((baseGear(a.n) || {}).kind === 'weapon' ? baseGear(a.n).x : null);
 }
 function weaponInfo(a){
   const w = weaponBase(a); const n = w ? w.n.toLowerCase() : '';

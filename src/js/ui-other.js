@@ -192,7 +192,10 @@ function itemValue(it){
   const raw = (L && L.cost) || it.cost || like(IDX.consumables, n).price || like(IDX.magic, n).price || like(IDX.magic, base).price || ((IDX.weapons.get(n) || {}).cost) || ((IDX.armor.get(n) || {}).cost) || ((IDX.gear.get(n) || {}).cost) || '';
   const m = String(raw).replace(/,/g, '').match(/([\d.]+)\s*(pp|gp|sp|cp)?/i);
   let v = m ? parseFloat(m[1]) * ({pp: 10, gp: 1, sp: .1, cp: .01}[(m[2] || 'gp').toLowerCase()]) : '';
-  // +1 to +5 weapons and armor: 3.5 prices (masterwork plus 2,000 / 1,000 gp × bonus²)
+  { const mv = !L && !it.cost && magicFor(it.n); const vp = mv && variantPrice(mv, it.n); if (vp !== '' && vp) return vp; if (mv && v === '' && mv.price){ const pm = String(mv.price).replace(/,/g, '').match(/[\d.]+/); if (pm) v = parseFloat(pm[0]); } }
+  // +1 to +5 and masterwork weapons and armor: 3.5 prices (see items-enh.js)
+  const gg = !L && baseGear(it.n); if (gg && (gg.mw || gg.plus)) return gearPrice(gg);
+  if (v === '' && gg) return gpOf(gg.x);
   const plus = !L && n.match(/\s\+([1-5])\b/), bn = n.replace(/\s*\+\d+\b/, '').replace(/^masterwork\s+/, '').trim().replace(/\s+/g, ' ');
   if (plus){ const k = +plus[1], w = IDX.weapons.get(bn) || IDX.weapons.get(bn.replace(/\s*\(.*$/, '')), a = IDX.armor.get(bn), cost = x => { const mm = String(x.cost || '').replace(/,/g, '').match(/([\d.]+)/); return mm ? parseFloat(mm[1]) : 0; };
     // ammunition is priced per 50 (2,000 gp × bonus² for 50), so a bundle of 20 costs 20/50 of that
@@ -211,16 +214,16 @@ function renderItems(c){
       return `<div class="icard" id="item-${it.id}" style="--rc:${RARITY[r][1]}">${itemIcon(it, 'md')}
         <button class="ipic ${own ? 'own' : ''}" data-act="itemPicView" data-id="${it.id}" title="Show picture" aria-label="Show picture of ${esc(it.n || 'item')}">${itemPic(it)}</button>
         <div class="icard-body"><div class="icard-top"><div class="icard-nm">${I('items.' + i + '.n', it.n, 'class="inm" aria-label="Item name" data-rerender="1"')}</div>
-            <select class="irar" data-k="items.${i}.rarity" data-rerender="1" aria-label="Rarity" style="--rc:${RARITY[r][1]}">${opt('', (RARITY[it.rarity] ? 'Guess from price' : RARITY[r][0] + ' (guessed)'), it.rarity || '')}${Object.entries(RARITY).map(([k, v]) => opt(k, v[0], it.rarity || '')).join('')}</select>
-            <select class="ityp" data-k="items.${i}.icat" data-rerender="1" aria-label="Item type">${opt('', it.icat ? 'Work out the type' : ITEM_TYPE_NAMES[t], it.icat || '')}${Object.entries(ITEM_TYPE_NAMES).map(([k, v]) => opt(k, v, it.icat || '')).join('')}</select>
+            <select class="irar" data-k="items.${i}.rarity" data-rerender="1" aria-label="Tier (3.5 rules)" title="Minor, Medium or Major magic item (3.5 rules), worked out automatically until you choose" style="--rc:${RARITY[r][2]}">${opt('', (RARITY[it.rarity] ? 'Work it out (3.5 rules)' : RARITY[r][0] + ' (auto)'), it.rarity || '')}${Object.entries(RARITY).map(([k, v]) => opt(k, v[0], it.rarity || '')).join('')}</select>
+            <select class="ityp" data-k="items.${i}.icat" data-rerender="1" aria-label="Item type">${opt('', it.icat ? 'Work out the type' : ITEM_TYPE_NAMES[t], it.icat || '')}${Object.entries(ITEM_TYPE_NAMES).map(([k, v]) => opt(k, v, it.icat || '')).join('')}</select>${enhSelect(c, it)}
             ${has ? refA(it.lib ? 'custom' : 'item', it.lib || it.n, 'ⓘ', it.lib ? 'custom' : '') : ''}<button class="btn ghost sm" data-act="delItem" data-id="${it.id}" aria-label="Remove item">✕</button></div>
           <div class="iflds"><label class="it-f">${N('items.' + i + '.qty', it.qty, 'min="0" aria-label="Quantity" data-rerender="1"')}<span>Qty</span></label>
             <label class="it-f">${N('items.' + i + '.w', it.w, 'min="0" step="0.25" aria-label="Weight each" data-rerender="1"')}<span>Lb. each</span></label>
             <span class="it-f wt-total"><b class="w">${lb(wt(it))} lb.</b><span>Total</span></span>
             <label class="it-f loc">${S('items.' + i + '.loc', it.loc || 'carried', Object.entries(LOCS), 'data-rerender="1" aria-label="Location"')}<span>Where</span></label>
-            <div class="it-note">${I('items.' + i + '.note', it.note, 'placeholder="Notes, charges, who carries it…" aria-label="Notes"')}</div></div>${itemBonusLine(c, it)}</div></div>`; };
+            <div class="it-note">${I('items.' + i + '.note', it.note, 'placeholder="Notes, charges, who carries it…" aria-label="Notes"')}</div></div>${enhLine(it)}${itemBonusLine(c, it)}</div></div>`; };
   const row = it => { const r = itemRarity(it), t = itemType(it);
-      return `<div class="irow" id="item-${it.id}">${itemIcon(it, 'sm')}<span class="n"><a href="#" data-act="itemOpen" data-id="${it.id}" title="Open in Full view">${esc(it.n || 'Unnamed item')}</a>${num(it.qty ?? 1) !== 1 ? ` <small class="q">×${num(it.qty)}</small>` : ''}<small style="color:${RARITY[r][1]}">${RARITY[r][0]}</small></span>
+      return `<div class="irow" id="item-${it.id}">${itemIcon(it, 'sm')}<span class="n"><a href="#" data-act="itemOpen" data-id="${it.id}" title="Open in Full view">${esc(it.n || 'Unnamed item')}</a>${num(it.qty ?? 1) !== 1 ? ` <small class="q">×${num(it.qty)}</small>` : ''}<small style="color:${RARITY[r][2]}">${RARITY[r][0]}</small></span>
         <span class="r">${lb(wt(it))} lb.</span><span class="r hide-s">${esc((LOCS[it.loc || 'carried'] || '').split(/[ (/]/)[0])}</span><span class="r hide-s">${esc(ITEM_TYPE_NAMES[t])}</span><span class="acts">${compactActs(c, it)}</span></div>`; };
   const list = its => view === 'full' ? `<div class="icards">${its.map(card).join('')}</div>` : its.map(row).join('');
   const byName = (a, b) => String(a.n || '~').localeCompare(String(b.n || '~'));
@@ -234,7 +237,7 @@ function renderItems(c){
       : (a, b) => { const va = itemValue(a), vb = itemValue(b); return (vb === '' ? -1 : vb * num(b.qty || 1)) - (va === '' ? -1 : va * num(a.qty || 1)) || byName(a, b); }));
   const tools = c.items.length ? `<div class="pb row it-tools"><label class="row" style="gap:6px"><span class="cap">Sort by</span><select data-k="itemSort" data-rerender="1" aria-label="Sort items by">${Object.entries(ITEM_SORTS).map(([v, l]) => `<option value="${v}" ${v === sort ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
       <div class="seg" role="radiogroup" aria-label="View">${[['full', 'Full'], ['compact', 'Compact']].map(([v, l]) => `<button class="${view === v ? 'on' : ''}" data-act="itemView" data-v="${v}" role="radio" aria-checked="${view === v}">${l}</button>`).join('')}</div>
-      <span class="cat-legend"><span class="cap">Rarity</span>${Object.values(RARITY).map(([l, col]) => `<span><i class="cat-dot sq" style="--cat:${col}" aria-hidden="true"></i>${l}</span>`).join('')}</span></div>` : '';
+      <span class="cat-legend"><span class="cap">Tier</span>${Object.entries(RARITY).map(([k, [l, col]]) => `<span><i class="cat-dot sq tier-${k}" style="--cat:${col}" aria-hidden="true"></i>${l}</span>`).join('')}</span></div>` : '';
   const items = panel('Equipment', `${tools}<div class="list ${view === 'full' ? 'ilist-full' : 'ilist-compact'}">${groups || '<div class="empty">Your pack is empty. <b>Add item</b> browses SRD weapons, armor, gear and magic items with weights and descriptions; <b>New custom item</b> makes your own.</div>'}</div>`,
     `<button class="btn sm pri" data-act="addItem">Add item</button><button class="btn sm gold" data-act="newCustomItem">New custom item</button>`);
   const coins = panel('Money &amp; load', `<div class="pb grid" style="gap:12px">
@@ -348,8 +351,8 @@ function itemActions(c, it, bl){
   if (it.t === 'consumable'){ const x = IDX.consumables.get(it.n.toLowerCase());
     if (x && x.k === 'wand') return `<span class="row" style="gap:4px"><span class="cap">Charges</span><input type="number" min="0" style="width:64px" data-k="items.${c.items.indexOf(it)}.charges" data-num="1" id="k-wc-${it.id}" value="${num(it.charges ?? x.charges)}"></span><button class="btn sm pri" data-act="castItem" data-id="${it.id}" data-i="0">Use</button>`;
     if (x) return `<button class="btn sm pri" data-act="drink" data-id="${it.id}">${x.k === 'oil' ? 'Apply' : 'Drink'}</button>${healRoll(x.sp, x.cl) ? '<span class="hint">roll or enter your own</span>' : ''}`; }
-  const isW = L ? L.kind === 'weapon' : (it.t === 'weapon' && IDX.weapons.get(it.n.toLowerCase()) && IDX.weapons.get(it.n.toLowerCase()).dM !== '—') || !!MAGIC_WEAPONS[normKey(it.n)];
-  const armK = L ? (L.kind === 'armor' || L.kind === 'shield' ? L.kind : '') : it.t === 'armor' && IDX.armor.get(it.n.toLowerCase()) ? (/shield|buckler/i.test(it.n) ? 'shield' : (/spikes|gauntlet/i.test(it.n) ? '' : 'armor')) : '';
+  const isW = L ? L.kind === 'weapon' : (it.t === 'weapon' && IDX.weapons.get(it.n.toLowerCase()) && IDX.weapons.get(it.n.toLowerCase()).dM !== '—') || !!MAGIC_WEAPONS[normKey(it.n)] || (!L && (baseGear(it.n) || {}).kind === 'weapon');
+  const armK = L ? (L.kind === 'armor' || L.kind === 'shield' ? L.kind : '') : it.t === 'armor' && IDX.armor.get(it.n.toLowerCase()) ? (/shield|buckler/i.test(it.n) ? 'shield' : (/spikes|gauntlet/i.test(it.n) ? '' : 'armor')) : ((baseGear(it.n) || {}).kind === 'armor' || (baseGear(it.n) || {}).kind === 'shield' ? baseGear(it.n).kind : '');
   if (isW && !c.attacks.some(a => (L && a.lib === L.id) || a.n === it.n)) out.push(`<button class="btn sm" data-act="wield" data-id="${it.id}">Wield</button>`);
   const sk = itemSlotKind(it);
   if (it.slot) out.push(`<span class="pill good">${esc(SLOT_LABEL[it.slot])}</span>`);

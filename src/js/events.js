@@ -218,11 +218,11 @@ const ACT = {
   editItem: (c, b) => { openItemEditor(b.dataset.id); return 'noRender'; },
   customize: (c, b) => { customizeItem(c, c.items.find(i => i.id === b.dataset.id)); return 'noRender'; },
   wield: (c, b) => { const it = c.items.find(i => i.id === b.dataset.id); const L = it.lib && libById(it.lib);
-    if (L) pushAttack(c, {id:uid('a'), ...weaponAttack(L, D.size)}); else if (MAGIC_WEAPONS[normKey(it.n)]) pushAttack(c, magicWeaponAttack(it.n)); else { const w = IDX.weapons.get(it.n.toLowerCase()); pushAttack(c, attackFromSRD(w)); }
+    if (L) pushAttack(c, {id:uid('a'), ...weaponAttack(L, D.size)}); else if (MAGIC_WEAPONS[normKey(it.n)]) pushAttack(c, magicWeaponAttack(it.n)); else { const g = baseGear(it.n); if (g && g.kind === 'weapon') pushAttack(c, gearAttack(g, it.n)); else { const w = IDX.weapons.get(it.n.toLowerCase()); if (!w) return 'noRender'; pushAttack(c, attackFromSRD(w)); } }
     it.loc = 'equipped'; toast(`<b>${esc(it.n)}</b> added to your attacks.`); },
   wear: (c, b) => { const itw = c.items.find(i => i.id === b.dataset.id); equipToSlot(c, itw); toast(`Now wearing <b>${esc(itw.n)}</b>${itw.slot ? ' (' + SLOT_LABEL[itw.slot] + ')' : ''}.`); },
   wearOld: (c, b) => { const it = c.items.find(i => i.id === b.dataset.id); const L = it.lib && libById(it.lib); let slot = L ? L.kind : (/shield|buckler/i.test(it.n) ? 'shield' : 'armor'); const old = c[slot].n;
-    if (L){ c[slot] = armorSlot(L); } else { const d = IDX.armor.get(it.n.toLowerCase());
+    if (L){ c[slot] = armorSlot(L); } else if (baseGear(it.n)){ const s = armorStatsFor(it); c[slot] = slot === 'armor' ? {n:s.n, bonus:s.bonus, enh:s.enh, mdx:s.mdx, acp:s.acp, asf:s.asf} : {n:s.n, bonus:s.bonus, enh:s.enh, acp:s.acp, asf:s.asf}; } else { const d = IDX.armor.get(it.n.toLowerCase());
       c[slot] = slot === 'armor' ? {n:d.n, bonus:parseSigned(d.ac), enh:0, mdx:parseSigned(d.mdx), acp:parseSigned(d.acp) || 0, asf:parseSigned(d.asf) || 0} : {n:d.n, bonus:parseSigned(d.ac), enh:0, acp:parseSigned(d.acp) || 0, asf:parseSigned(d.asf) || 0}; }
     c.items.forEach(x => { if (x.id !== it.id && x.loc === 'equipped' && old && x.n === old) x.loc = 'carried'; }); it.loc = 'equipped'; toast(`Now wearing <b>${esc(it.n)}</b> as your ${slot}.`); },
   itemPip: (c, b) => { const it = c.items.find(i => i.id === b.dataset.id); it.used = it.used || {}; const n = +b.dataset.n; const used = num(it.used[b.dataset.k]); it.used[b.dataset.k] = n < used ? n : n + 1; },
