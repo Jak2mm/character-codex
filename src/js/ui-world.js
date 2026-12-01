@@ -126,7 +126,7 @@ function worldRef(key){
     : [x.type, x.attitude ? x.attitude + ' to you' : '', x.leader ? 'led by ' + wName(c, 'npc', x.leader) : '', x.hq ? 'based at ' + wName(c, 'loc', x.hq) : ''];
   const stats = kind === 'npc' || kind === 'pc' ? NPC_STATS.filter(([k]) => (x.stats || {})[k]).map(([k, l]) => `${l} ${esc(x.stats[k])}`).join(' · ') : '';
   return {title: x.n || 'Unnamed', sub: {pc:'Player character', npc:'NPC', loc:'Location', fac:'Faction', rel:'Religion', key:'Key item'}[kind] + ' · click to open',
-    html: `${x.img ? `<span class="w-thumb" style="float:right;width:84px;height:84px;margin:0 0 6px 10px">${cropImg(x)}</span>` : ''}
+    html: `${x.img ? `<span class="w-thumb" style="float:right;width:84px;height:84px;margin:0 0 6px 10px">${cropImg(x)}</span>` : kind === 'rel' && relArtFor(x) ? `<span class="w-thumb" style="float:right;width:84px;height:84px;margin:0 0 6px 10px"><img src="${relArtFor(x)}" alt=""></span>` : ''}
       <p class="hint" style="margin-top:0">${esc(bits.filter(Boolean).join(' · '))}</p>${stats ? `<p style="font-size:13px">${stats}</p>` : ''}
       <div class="rt">${x.opinion ? `<p><b>Your opinion:</b> ${esc(x.opinion)}</p>` : ''}${x.desc ? `<p>${esc(x.desc).replace(/\n/g, '<br>')}</p>` : ''}${last ? `<p><b>Latest${last.date ? ' (' + esc(last.date) + ')' : ''}:</b> ${esc(last.text)}</p>` : ''}${!x.desc && !last ? '<p class="hint">Nothing written yet.</p>' : ''}</div>`};
 }
@@ -145,7 +145,7 @@ function worldList(kind, c){
       : kind === 'pc' ? (x.status === 'dead' ? '<span class="pill bad">dead</span>' : x.status === 'left' ? '<span class="pill">left</span>' : x.trust ? `<span class="pill ${TRUST_PILL[x.trust]}">${(TRUST.find(t => t[0] === x.trust) || [])[1]}</span>` : '')
       : kind === 'key' ? `<span class="pill ${KEY_PILL[x.status] || ''}">${(KEY_STATUS.find(s => s[0] === x.status) || ['', ''])[1]}</span>`
       : kind === 'npc' && x.status === 'dead' ? '<span class="pill bad">dead</span>' : x.attitude ? `<span class="pill ${ATT_PILL[x.attitude]}">${x.attitude}</span>` : '';
-    return `<a href="#" class="w-item ${x.id === sel ? 'act' : ''}" data-wsel="${kind}:${x.id}">${x.img ? `<span class="w-thumb">${cropImg(x)}</span>` : `<span class="w-ph">${esc((x.n || '?').slice(0, 1).toUpperCase())}</span>`}
+    return `<a href="#" class="w-item ${x.id === sel ? 'act' : ''}" data-wsel="${kind}:${x.id}">${x.img ? `<span class="w-thumb">${cropImg(x)}</span>` : kind === 'rel' && relArtFor(x) ? `<span class="w-thumb"><img src="${relArtFor(x)}" alt=""></span>` : `<span class="w-ph">${esc((x.n || '?').slice(0, 1).toUpperCase())}</span>`}
       <span class="w-t"><b>${esc(x.n || 'Unnamed')}</b><span class="hint">${esc(sub.filter(Boolean).join(' · '))}</span></span>${pill}</a>`; }).join('')
     || `<div class="empty">${q ? 'Nothing matches that search.' : `No ${WK[kind].plural.toLowerCase()} yet.`}</div>`;
 }
@@ -161,9 +161,11 @@ function cropStyle(cr){ if (!cr) return ''; const x = Math.max(0, Math.min(100, 
   return `object-position:${x}% ${y}%;transform-origin:${x}% ${y}%;${z > 1 ? `transform:scale(${z});` : ''}`; }
 const cropImg = (x, alt = '', cls = '') => `<img src="${IMG.src(x.img)}" alt="${esc(alt)}" ${cls ? `class="${cls}"` : ''} style="${cropStyle(x.crop)}">`;
 function imgBox(kind, x){
-  return `<div class="w-img">${x.img ? cropImg(x, 'Picture of ' + (x.n || ''), 'w-zoom') : `<label for="wimg-${x.id}" class="portrait-empty"><span class="pe-icon" aria-hidden="true"></span><b>Add picture</b></label>`}</div>
+  const def = kind === 'rel' && relArtFor(x); // a religion's default holy symbol, until you add your own picture
+  return `<div class="w-img">${x.img ? cropImg(x, 'Picture of ' + (x.n || ''), 'w-zoom') : def ? `<img src="${def}" alt="Holy symbol of ${esc(x.n || '')}" class="w-zoom">` : `<label for="wimg-${x.id}" class="portrait-empty"><span class="pe-icon" aria-hidden="true"></span><b>Add picture</b></label>`}</div>
     <input type="file" accept="image/*" hidden id="wimg-${x.id}" data-wimg="${kind}:${x.id}">
-    ${x.img ? `<div class="row" style="justify-content:center;gap:4px"><label for="wimg-${x.id}" class="btn sm">Change</label><button class="btn sm" data-act="wImgCrop" data-kind="${kind}" data-id="${x.id}" title="Choose which part of the picture shows">Adjust</button><button class="btn ghost sm" data-act="wImgDel" data-kind="${kind}" data-id="${x.id}">Remove</button></div>` : ''}`;
+    ${x.img ? `<div class="row" style="justify-content:center;gap:4px"><label for="wimg-${x.id}" class="btn sm">Change</label><button class="btn sm" data-act="wImgCrop" data-kind="${kind}" data-id="${x.id}" title="Choose which part of the picture shows">Adjust</button><button class="btn ghost sm" data-act="wImgDel" data-kind="${kind}" data-id="${x.id}">${kind === 'rel' && relArtId(x.n) ? 'Back to default' : 'Remove'}</button></div>`
+      : def ? `<div class="row" style="justify-content:center"><label for="wimg-${x.id}" class="btn sm" title="Use your own picture instead">Upload your own</label></div>` : ''}`;
 }
 const chipLink = (kind, x) => `<a href="#" class="bchip w-chip" data-wjump="${kind}:${x.id}">${esc(x.n || 'Unnamed')}</a>`;
 function worldDetail(kind, c, x, i){
@@ -198,7 +200,7 @@ function worldDetail(kind, c, x, i){
     links = hx || lx || qx ? `<div class="bchips">${hx ? chipLink(hk[0], hx) : ''}${lx ? chipLink('loc', lx) : ''}${qx ? `<a href="#" class="bchip w-chip" data-mjump='${esc(JSON.stringify({tab: 'quests', el: 'quest-' + qx.id}))}'>${esc(qx.t || 'Quest')}</a>` : ''}</div>` : '';
     extra = `<div class="w-sec">${F('Powers and properties', LT(P('powers'), x.powers, 'What it does, how it works, what you\'ve tested…', 3))}</div>`;
   } else if (kind === 'rel'){
-    fields = `<div class="fields">${F('Name', I(P('n'), x.n, 'data-rerender-list="rel" placeholder="e.g. Pelor, the Church of the Silver Flame"'), 'wide')}${F('Type', S(P('type'), x.type, REL_TYPES.map(t => [t, t || '—'])))}${F('Title', I(P('title'), x.title, 'placeholder="e.g. The Sun Father"'))}</div>
+    fields = `<div class="fields">${F('Name', I(P('n'), x.n, 'data-rerender-list="rel" placeholder="e.g. Pelor, the Church of the Silver Flame"') + relSpellHint(x), 'wide')}${F('Type', S(P('type'), x.type, REL_TYPES.map(t => [t, t || '—'])))}${F('Title', I(P('title'), x.title, 'placeholder="e.g. The Sun Father"'))}</div>
       <div class="fields">${F('Alignment', I(P('align'), x.align))}${F('Domains', I(P('domains'), x.domains, 'placeholder="e.g. Good, Healing, Strength, Sun"'))}${F('Portfolio', I(P('portfolio'), x.portfolio, 'placeholder="e.g. Sun, light, healing"'))}
         ${F('Holy symbol', I(P('symbol'), x.symbol, 'placeholder="e.g. Face of the sun"'))}${F('Favored weapon', I(P('weapon'), x.weapon, 'placeholder="e.g. Heavy mace"'))}${F('Worshippers', I(P('worshippers'), x.worshippers, 'placeholder="e.g. Farmers, healers, rangers"'))}</div>`;
     const temples = (x.temples || []).map(id => c.locations.find(l => l.id === id)).filter(Boolean);

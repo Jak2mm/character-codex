@@ -208,12 +208,12 @@ function openPicker(opts){
     $('#pf-count', bg).textContent = `${shown.length} match${shown.length === 1 ? '' : 'es'}`;
   }
   list.addEventListener('mouseover', e => { const o = e.target.closest('.opt'); if (o) preview(shown[o.dataset.i]); });
-  list.addEventListener('click', e => { const o = e.target.closest('.opt'); if (!o) return; $$('.opt.act', list).forEach(x => x.classList.remove('act')); o.classList.add('act'); sel = shown[o.dataset.i]; preview(sel); $('#pf-add', bg).disabled = false; });
-  list.addEventListener('dblclick', e => { const o = e.target.closest('.opt'); if (o){ sel = shown[o.dataset.i]; pick(); } });
-  function pick(){ if (!sel) return; const keep = opts.onPick(sel, bg); if (keep === 'handled') return; if (keep){ toast(`Added <b>${esc(sel.name)}</b>`); } else closeModal(); }
+  list.addEventListener('click', e => { const o = e.target.closest('.opt'); if (!o) return; $$('.opt.act', list).forEach(x => x.classList.remove('act')); o.classList.add('act'); sel = shown[o.dataset.i]; preview(sel); $('#pf-add', bg).disabled = false; if (opts.onSelect) opts.onSelect(sel, bg); });
+  list.addEventListener('dblclick', e => { const o = e.target.closest('.opt'); if (o){ sel = shown[o.dataset.i]; if (opts.onSelect) opts.onSelect(sel, bg); pick(); } });
+  function pick(){ if (!sel) return; const keep = opts.onPick(sel, bg); if (keep === 'handled') return; if (keep){ toast(`Added <b>${esc(opts.pickedName ? opts.pickedName(sel, bg) : sel.name)}</b>`); } else closeModal(); }
   $('#pf-add', bg).addEventListener('click', pick);
   $('#pf-custom', bg).addEventListener('click', () => { if (opts.onCustom){ closeModal(); opts.onCustom(); return; } const t = {spell:'spell', feat:'feat', cond:'condition', item:'item', weapon:'item', armor:'item', shield:'item', feature:'ability', _slot:'item'}[opts.kind] || 'item'; closeModal(); openLibEditor(null, t, opts.onPick); });
-  q.addEventListener('input', draw); $$('select', bg).forEach(s => s.addEventListener('change', draw));
+  q.addEventListener('input', draw); $$('.mfilters select', bg).forEach(s => s.addEventListener('change', draw));
   draw(); setTimeout(() => q.focus(), 30);
 }
 

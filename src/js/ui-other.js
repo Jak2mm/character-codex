@@ -228,14 +228,15 @@ function renderItems(c){
   const list = its => view === 'full' ? `<div class="icards">${its.map(card).join('')}</div>` : its.map(row).join('');
   const byName = (a, b) => String(a.n || '~').localeCompare(String(b.n || '~'));
   const head = (label, its, note = '') => `<div class="splv row it-group" style="justify-content:space-between"><span>${esc(label)} <span class="it-n">${its.length}</span></span><span>${lb(its.reduce((s, i) => s + wt(i), 0))} lb.${note}</span></div>`;
+  const main = c.items.filter(i => !i.quick); // quick mundane items have their own list at the bottom
   let groups = '';
-  if (!c.items.length) groups = '';
-  else if (sort === 'type') groups = Object.keys(ITEM_CATS).map(k => { const its = c.items.filter(i => itemType(i) === k).sort(byName); return its.length ? head(ITEM_CATS[k][0], its) + list(its) : ''; }).join('');
-  else if (sort === 'loc') groups = Object.keys(LOCS).map(loc => { const its = c.items.filter(i => (i.loc || 'carried') === loc).sort((a, b) => Object.keys(ITEM_CATS).indexOf(itemType(a)) - Object.keys(ITEM_CATS).indexOf(itemType(b)) || byName(a, b));
+  if (!main.length) groups = '';
+  else if (sort === 'type') groups = Object.keys(ITEM_CATS).map(k => { const its = main.filter(i => itemType(i) === k).sort(byName); return its.length ? head(ITEM_CATS[k][0], its) + list(its) : ''; }).join('');
+  else if (sort === 'loc') groups = Object.keys(LOCS).map(loc => { const its = main.filter(i => (i.loc || 'carried') === loc).sort((a, b) => Object.keys(ITEM_CATS).indexOf(itemType(a)) - Object.keys(ITEM_CATS).indexOf(itemType(b)) || byName(a, b));
       return its.length ? head(LOCS[loc], its, loc === 'stored' || loc === 'mount' ? ' · not counted' : '') + list(its) : ''; }).join('');
-  else groups = list([...c.items].sort(sort === 'name' ? byName : sort === 'weight' ? (a, b) => wt(b) - wt(a) || byName(a, b)
+  else groups = list([...main].sort(sort === 'name' ? byName : sort === 'weight' ? (a, b) => wt(b) - wt(a) || byName(a, b)
       : (a, b) => { const va = itemValue(a), vb = itemValue(b); return (vb === '' ? -1 : vb * num(b.qty || 1)) - (va === '' ? -1 : va * num(a.qty || 1)) || byName(a, b); }));
-  const tools = c.items.length ? `<div class="pb row it-tools"><label class="row" style="gap:6px"><span class="cap">Sort by</span><select data-k="itemSort" data-rerender="1" aria-label="Sort items by">${Object.entries(ITEM_SORTS).map(([v, l]) => `<option value="${v}" ${v === sort ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+  const tools = main.length ? `<div class="pb row it-tools"><label class="row" style="gap:6px"><span class="cap">Sort by</span><select data-k="itemSort" data-rerender="1" aria-label="Sort items by">${Object.entries(ITEM_SORTS).map(([v, l]) => `<option value="${v}" ${v === sort ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
       <div class="seg" role="radiogroup" aria-label="View">${[['full', 'Full'], ['compact', 'Compact']].map(([v, l]) => `<button class="${view === v ? 'on' : ''}" data-act="itemView" data-v="${v}" role="radio" aria-checked="${view === v}">${l}</button>`).join('')}</div>
       <span class="cat-legend"><span class="cap">Tier</span>${Object.entries(RARITY).map(([k, [l, col]]) => `<span><i class="cat-dot sq tier-${k}" style="--cat:${col}" aria-hidden="true"></i>${l}</span>`).join('')}</span></div>` : '';
   const items = panel('Equipment', `${tools}<div class="list ${view === 'full' ? 'ilist-full' : 'ilist-compact'}">${groups || '<div class="empty">Your pack is empty. <b>Add item</b> browses SRD weapons, armor, gear and magic items with weights and descriptions; <b>New custom item</b> makes your own.</div>'}</div>`,
@@ -246,8 +247,25 @@ function renderItems(c){
         <span class="row" style="gap:14px"><label><input type="checkbox" data-k="coinWeight" ${c.coinWeight ? 'checked' : ''} ${c.ignoreWeight ? 'disabled' : ''} data-rerender="1"> Coins have weight (50 per lb.)</label>
         <label><input type="checkbox" data-k="ignoreWeight" ${c.ignoreWeight ? 'checked' : ''} data-rerender="1"> Ignore all weight</label></span></div>
       <div id="loadInfo"></div></div>`);
-  return `<div class="grid items-grid">${items}${coins}</div>`;
+  return `<div class="grid items-grid">${items}${quickItemsPanel(c)}${coins}</div>`;
 }
+
+// ---- Mundane items: a quick list for everyday things (bread, a cooking pot, a letter) with quantity, weight and cost.
+// They're ordinary items (it.quick), so they count toward your load and value, but they skip the full cards.
+function quickItemsPanel(c){
+  const q = c.items.filter(i => i.quick), lb = v => Math.round(v * 100) / 100;
+  const tw = q.reduce((s, i) => s + num(i.w) * num(i.qty ?? 1), 0);
+  const row = it => { const i = c.items.indexOf(it);
+    return `<div class="qrow" id="item-${it.id}">${I('items.' + i + '.n', it.n, 'placeholder="Item, e.g. Bread" aria-label="Item name" class="qn"')}
+      <label class="it-f">${N('items.' + i + '.qty', it.qty, 'min="0" aria-label="Quantity" data-rerender="1"')}<span>Qty</span></label>
+      <label class="it-f">${N('items.' + i + '.w', it.w, 'min="0" step="0.25" aria-label="Weight each" data-rerender="1"')}<span>Lb. each</span></label>
+      <label class="it-f qcost">${I('items.' + i + '.cost', it.cost, 'placeholder="e.g. 2 sp" aria-label="Cost each"')}<span>Cost each</span></label>
+      <button class="btn ghost sm" data-act="delItem" data-id="${it.id}" aria-label="Remove ${esc(it.n || 'item')}">✕</button></div>`; };
+  return panel('Mundane items', `<div class="pb grid" style="gap:6px">${q.length ? q.map(row).join('') : '<p class="hint" style="margin:0">Everyday things that don\'t need a full card: food, a cooking pot, a letter, souvenirs. Press + to add one.</p>'}
+      <div class="row" style="justify-content:space-between"><button class="btn sm pri qadd" data-act="quickAdd" aria-label="Add a mundane item">+ Add</button>${q.length ? `<span class="hint">${q.length} item${q.length === 1 ? '' : 's'} · ${lb(tw)} lb.</span>` : ''}</div></div>`);
+}
+
+afterRenderHooks.push(() => { if (!APP.focusQuick) return; const el = document.querySelector(`#item-${APP.focusQuick} .qn`); APP.focusQuick = null; if (el) el.focus(); });
 
 // ===================== NOTES TAB =====================
 function renderNotes(c){

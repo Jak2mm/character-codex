@@ -191,13 +191,13 @@ const ACT = {
   delEff: (c, b) => { c.effects = c.effects.filter(e => e.id !== b.dataset.id); },
   effRenew: (c, b) => { const e = c.effects.find(x => x.id === b.dataset.id); e.rounds = e.total || 10; e.expired = false; },
   clearExpired: c => { c.effects = c.effects.filter(e => !e.expired); },
-  addItem: c => openPicker({title:'Add items', kind:'item', onPick: e => {
+  addItem: c => openPicker({title:'Add items', kind:'item', extra: pickerEnhSelect(), onSelect: pickerEnhShow, pickedName: pickerEnhName, onPick: (e, bg) => {
     let it;
     if (e.type === 'custom'){ it = {id:uid('it'), n:e.name, t:'custom', lib:e.key, qty:1, w:num(e.lib.w), loc:'carried', note:''}; c.items.push(it); onItemAdded(c, it); markDirty(); renderAll(); return true; }
     else if (e.type === 'consumable'){ const ex = c.items.find(i => i.t === 'consumable' && i.n === e.name && e.data.k !== 'wand');
       if (ex){ ex.qty = num(ex.qty || 1) + 1; markDirty(); renderAll(); toast(`<b>${esc(e.name)}</b> ×${ex.qty}`); return true; }
       it = {id:uid('it'), n:e.name, t:'consumable', qty:1, w:num(e.data.w), loc:'carried', note:''}; if (e.data.charges) it.charges = e.data.charges; }
-    else it = {id:uid('it'), n:e.name, t:e.type, qty:1, w:num((e.data || {}).w), loc:'carried', note:''};
+    else it = {id:uid('it'), n:pickerEnhName(e, bg), t:e.type, qty:1, w:num((e.data || {}).w), loc:'carried', note:''};
     const def = itemBonusDef(it.n); if (def && def.plus) it.plus = def.plus[0];
     c.items.push(it); let slotNote = '';
     if (def){ const k = itemSlotKind(it); const free = !k || (k === 'ring' ? (!slotItem(c, 'ring1') || !slotItem(c, 'ring2')) : !slotItem(c, k));
@@ -207,6 +207,10 @@ const ACT = {
     if (def && def.plus && def.plus.length > 1){ closeModal(); editItemBonuses(c, it); toast(`Equipped <b>${esc(it.n)}</b>. Pick its bonus.`); return 'handled'; }
     if (def) toast(`Equipped <b>${esc(it.n)}</b>. Its bonuses now apply.`);
     return true; }}),
+  relSpell: (c, b) => { const x = c.religions.find(r => r.id === b.dataset.id); if (!x) return 'noRender'; const old = (x.n || '').trim(); x.n = b.dataset.v;
+    const r = old.length >= 3 ? renameInTexts(c, nameKey('rel', old), nameKey('rel', x.n)) : {changed: 0};
+    toast(`Spelled <b>${esc(x.n)}</b>${r.changed ? ` here and in ${r.changed} place${r.changed === 1 ? '' : 's'} it was mentioned` : ''}.`); },
+  quickAdd: c => { const it = {id:uid('it'), n:'', t:'gear', quick:true, qty:1, w:0, cost:'', loc:'carried', note:''}; c.items.push(it); APP.focusQuick = it.id; },
   itemBon: (c, b) => { editItemBonuses(c, c.items.find(i => i.id === b.dataset.id)); return 'noRender'; },
   effBon: (c, b) => { editEffectBonuses(c, c.effects.find(e => e.id === b.dataset.id)); return 'noRender'; },
   libBon: (c, b) => { editLibBonuses(libById(b.dataset.id)); return 'noRender'; },

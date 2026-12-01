@@ -83,3 +83,13 @@ function variantPrice(m, name){
     if ((plus && lp === plus) || (!lp && label && new RegExp('\\b' + label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b').test(n))) return parseFloat(x[1].replace(/,/g, '')); }
   return '';
 }
+
+// ---- Add item: choose Masterwork or +1 to +5 for a weapon, armor or shield before adding it ----
+function pickerEnhSelect(){ return `<label class="row pf-enh" id="pf-enhw" hidden style="gap:6px"><span class="cap">Enhancement</span><select id="pf-enh" data-order="keep" style="width:auto">${[['', 'Normal'], ['mw', 'Masterwork'], ...[1, 2, 3, 4, 5].map(k => [String(k), '+' + k])].map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}</select></label>`; }
+const pickerEnhOk = e => e && (e.type === 'weapon' || e.type === 'armor') && !!baseGear(e.name);
+function pickerEnhName(e, bg){ const s = bg && $('#pf-enh', bg); if (!s || !pickerEnhOk(e) || !s.value) return e.name;
+  const g = baseGear(e.name), plus = /^[1-5]$/.test(s.value) ? +s.value : 0; return enhName(g.base, true, plus); }
+function pickerEnhShow(e, bg){ const w = $('#pf-enhw', bg), s = $('#pf-enh', bg); if (!w) return; w.hidden = !pickerEnhOk(e);
+  const show = () => { if (!pickerEnhOk(e)) return; const n = pickerEnhName(e, bg), r = getRef(n === e.name ? e.type : 'item', n === e.name ? e.key : n);
+    if (r) $('#pf-prev', bg).innerHTML = `<h4>${esc(r.title)}</h4><p class="hint" style="margin-top:0">${esc(r.sub || '')}</p>${r.html}`; };
+  s.onchange = show; show(); }
