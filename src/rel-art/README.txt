@@ -1,0 +1,1 @@
+Default religion pictures (holy symbols). Each <id>.webp (320x320) shows on a religion card in Notes > Religions once the player adds a religion with that name (or a listed alternative spelling in 'aka'). Names are also used to suggest spellings.
