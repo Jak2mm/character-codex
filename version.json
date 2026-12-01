@@ -1,18 +1,31 @@
 {
- "version": "0.6.10",
- "date": "2026-11-23",
- "title": "Alphabetical menus, quest colours and pages that remember where you were",
+ "version": "0.6.11",
+ "date": "2026-12-01",
+ "title": "3.5 item tiers, default item pictures and +1 weapons and armor",
  "items": [
-  "Pages remember where you were: leave a page and come back, and it opens at the same spot instead of the top. Each character remembers its own spots, and they're kept if the page reloads. Opening a link to a card still takes you straight to that card.",
-  "Editing notes: #links stay coloured while you type, and clicking into a note puts the cursor where you clicked without the page jumping. This works in game notes, quest notes, logs and descriptions.",
-  "Drop-down menus are in alphabetical order: races, classes, item types, where items are, NPCs, locations, factions, religions, quests, fonts, borders, backgrounds, special abilities, bonus types and the rest. Choices like None or \u2014 stay at the top, and Other\u2026 and Upload\u2026 stay at the bottom.",
-  "Menus that are a scale keep their natural order: rarity, attitude, how you feel about someone, size, alignment, quest status, +1 to +5 and other numbers, and the Sort by choices.",
-  "# menus list their categories (Factions, Key items, Locations, Maps, NPCs, Players, Religions) and every name in alphabetical order. A leading \"The\" is ignored when sorting.",
-  "Quests are coloured by status: Active blue, On hold grey, Completed green and Failed red. The colour is a light tint with a stripe down the left side, and all text stays easy to read in light and dark mode.",
-  "Quests has moved into Notes, after Game Notes. Its number in the menu counts active quests.",
-  "Item pictures can be adjusted like NPC pictures: drag to choose what shows and zoom in. Use Adjust in the picture's view, from the Items page or the Gear box. Pictures that aren't square open Adjust straight after uploading, and item pictures are now kept at a higher quality so zooming stays sharp."
+  "Items use the 3.5 magic item tiers: Minor (grey), Medium (green) and Major (blue), plus Artifact (purple). Non-magic items show as Mundane.",
+  "Each item works out its own tier the way the 3.5 random tables place it. Weapons and armor go by their bonus (+1 Minor, +2 and +3 Medium, +4 and +5 Major). Potions, wands and scrolls go by spell level. Rings, wondrous items, rods and staffs go by price. You can still choose a tier yourself for any item.",
+  "Default item pictures for weapons, armor, potions, wondrous items and more. They show on the Items page, in the Gear box, in item info popups and when choosing an item to add. +1 and masterwork versions use the plain item's picture, and you can still upload your own.",
+  "Weapons, armor and shields have an Enhancement choice: Normal, Masterwork or +1 to +5. The item stays the same item, renamed (for example Longsword +1), instead of becoming a custom item.",
+  "The price follows the 3.5 rules: masterwork adds 300 gp for weapons or 150 gp for armor, and +1 to +5 adds the bonus squared \u00d7 2,000 gp (weapons) or \u00d7 1,000 gp (armor). The card shows how the price adds up.",
+  "Stats follow too: a wielded weapon gets the bonus on attack and damage (masterwork: +1 to attack), and worn armor or shields get the bonus to AC with an armor check penalty 1 lower.",
+  "Item info now works for +1 to +5 weapons and armor and for versions of magic items such as Ring of Protection +3, and prices come from the item's own price list (for example Belt of Giant Strength +6 is 36,000 gp)."
  ],
  "changelog": [
+  {
+   "v": "0.6.11",
+   "date": "2026-12-01",
+   "title": "3.5 item tiers, default item pictures and +1 weapons and armor",
+   "items": [
+    "Items use the 3.5 magic item tiers: Minor (grey), Medium (green) and Major (blue), plus Artifact (purple). Non-magic items show as Mundane.",
+    "Each item works out its own tier the way the 3.5 random tables place it. Weapons and armor go by their bonus (+1 Minor, +2 and +3 Medium, +4 and +5 Major). Potions, wands and scrolls go by spell level. Rings, wondrous items, rods and staffs go by price. You can still choose a tier yourself for any item.",
+    "Default item pictures for weapons, armor, potions, wondrous items and more. They show on the Items page, in the Gear box, in item info popups and when choosing an item to add. +1 and masterwork versions use the plain item's picture, and you can still upload your own.",
+    "Weapons, armor and shields have an Enhancement choice: Normal, Masterwork or +1 to +5. The item stays the same item, renamed (for example Longsword +1), instead of becoming a custom item.",
+    "The price follows the 3.5 rules: masterwork adds 300 gp for weapons or 150 gp for armor, and +1 to +5 adds the bonus squared \u00d7 2,000 gp (weapons) or \u00d7 1,000 gp (armor). The card shows how the price adds up.",
+    "Stats follow too: a wielded weapon gets the bonus on attack and damage (masterwork: +1 to attack), and worn armor or shields get the bonus to AC with an armor check penalty 1 lower.",
+    "Item info now works for +1 to +5 weapons and armor and for versions of magic items such as Ring of Protection +3, and prices come from the item's own price list (for example Belt of Giant Strength +6 is 36,000 gp)."
+   ]
+  },
   {
    "v": "0.6.10",
    "date": "2026-11-23",
@@ -118,15 +131,6 @@
    "title": "Rogue background",
    "items": [
     "Painted background for the Rogue theme: a moonlit city."
-   ]
-  },
-  {
-   "v": "0.6.1",
-   "date": "2026-11-20",
-   "title": "Save location and Mac app",
-   "items": [
-    "Save location: keep your characters, homebrew and pictures in a folder of your choice (NAS, Dropbox, OneDrive, iCloud Drive) and share them between computers. Windows and Mac apps, and Chrome or Edge on a computer.",
-    "Mac app: one download for Apple silicon and Intel Macs."
    ]
   }
  ]
