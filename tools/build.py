@@ -7,7 +7,7 @@ Usage:
 import os, sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
-JS_ORDER = ['app-shell.js', 'core.js', 'images.js', 'bonuses.js', 'ref.js', 'store.js', 'folder.js', 'updates.js', 'ui-sheet.js', 'ui-other.js', 'icons-items.js', 'ui-itemcards.js', 'ui-rules.js', 'ui-bonus.js', 'ui-custom.js', 'ui-gear.js', 'ui-attacks.js', 'ui-world.js', 'ui-mention.js', 'ui-links.js', 'ui-merge.js', 'ui-map.js', 'ui-companion.js', 'ui-prestige.js', 'ui-newchar.js', 'ui-start.js', 'ui-panels.js', 'ui-compact.js', 'ui-combatopts.js', 'ui-targets.js', 'ui-scenes.js', 'ui-themes.js', 'ui-rest.js', 'ui-heal.js', 'rulesets/dnd35.js', 'ui-nav.js', 'events.js', 'ui-sort.js']
+JS_ORDER = ['app-shell.js', 'core.js', 'images.js', 'bonuses.js', 'ref.js', 'store.js', 'folder.js', 'updates.js', 'ui-sheet.js', 'ui-other.js', 'icons-items.js', 'ui-itemcards.js', 'items-enh.js', 'ui-rules.js', 'ui-bonus.js', 'ui-custom.js', 'ui-gear.js', 'ui-attacks.js', 'ui-world.js', 'ui-mention.js', 'ui-links.js', 'ui-merge.js', 'ui-map.js', 'ui-companion.js', 'ui-prestige.js', 'ui-newchar.js', 'ui-start.js', 'ui-panels.js', 'ui-compact.js', 'ui-combatopts.js', 'ui-targets.js', 'ui-scenes.js', 'ui-themes.js', 'ui-rest.js', 'ui-heal.js', 'rulesets/dnd35.js', 'ui-nav.js', 'events.js', 'ui-sort.js']
 
 def read(*p):
     with open(os.path.join(ROOT, *p), encoding='utf-8') as f:
@@ -31,6 +31,20 @@ def art_js():
                     lum[n[:-4]] = 0.3
     return 'const SCENE_ART = ' + json.dumps(art) + ';\nconst SCENE_ART_LUM = ' + json.dumps(lum) + ';\n'
 
+def item_art_js():
+    # Default item pictures: src/item-art/<id>.webp, and names.json lists which item names each one is for
+    import base64, json
+    d = os.path.join(ROOT, 'src', 'item-art'); art = {}; names = {}
+    if os.path.isdir(d):
+        names = json.loads(read('src', 'item-art', 'names.json'))
+        for aid in names:
+            p = os.path.join(d, aid + '.webp')
+            if os.path.exists(p):
+                with open(p, 'rb') as f:
+                    art[aid] = 'data:image/webp;base64,' + base64.b64encode(f.read()).decode()
+    by_name = {n: aid for aid, ns in names.items() if aid in art for n in ns}
+    return 'const ITEM_ART = ' + json.dumps(art) + ';\nconst ITEM_ART_NAMES = ' + json.dumps(by_name, ensure_ascii=False) + ';\n'
+
 def version_js():
     # The version and change log come from src/changelog.json (newest first). The first entry is this version.
     import json
@@ -48,7 +62,7 @@ def write_version_file():
 
 def build(fragment=False):
     data = read('data', 'srd.json').replace('</', '<\\/')  # keep the JSON from closing its <script> tag
-    js = art_js() + version_js() + '\n'.join(read('src', 'js', f) for f in JS_ORDER)
+    js = art_js() + item_art_js() + version_js() + '\n'.join(read('src', 'js', f) for f in JS_ORDER)
     inner = (read('src', 'head.html') + read('src', 'body.html') +
              '<script type="application/json" id="srd-data">' + data + '</script>\n'
              '<script>\n"use strict";\n' + js + '\n</script>\n')
