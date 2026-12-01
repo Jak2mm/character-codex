@@ -1,5 +1,16 @@
 [
  {
+  "v": "0.6.12",
+  "date": "2026-12-02",
+  "title": "Mundane items list, +1 when adding, and religion symbols",
+  "items": [
+   "Items page: a Mundane items list at the bottom for everyday things like bread or a cooking pot. Each line has a name, quantity, weight and cost, and + Add starts another line. These items count toward your load like any other item.",
+   "Add item: when you choose a weapon, armor or shield, an Enhancement menu (Normal, Masterwork, +1 to +5) adds it straight as, for example, Longsword +2. The preview shows the 3.5 price and what the bonus does.",
+   "Religions: holy symbol pictures for 40 gods, including Pelor, St. Cuthbert, Moradin, Selûne, Helm and Tymora. A picture only appears once you add that religion yourself, and you can still upload your own.",
+   "Religions: after you type a name, a close match is offered as the spelling (for example Pellor → Pelor, Selune → Selûne), and choosing it also fixes the name wherever you've mentioned it."
+  ]
+ },
+ {
   "v": "0.6.11",
   "date": "2026-12-01",
   "title": "3.5 item tiers, default item pictures and +1 weapons and armor",

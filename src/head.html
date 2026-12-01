@@ -67,6 +67,9 @@ button,input,select,textarea{font:inherit;color:inherit}
 .ib.mundane{background:var(--sheet)!important;color:var(--ink-2);box-shadow:0 1px 2px rgba(0,0,0,.18),inset 0 0 0 1.5px var(--rule)}
 .ref-art{float:right;width:110px;height:110px;object-fit:cover;border-radius:8px;margin:0 0 8px 12px;border:1px solid var(--rule);background:#fff}
 .ienh{font-weight:700}
+.rel-spell{margin-top:6px;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;font-size:14px;padding:6px 8px;border-radius:var(--r-sm);background:var(--accent-soft);color:var(--ink)}
+.qrow{display:grid;grid-template-columns:minmax(0,1fr) 72px 80px 110px 30px;gap:8px;align-items:start}.qrow .qn{margin-top:0}.qrow>.btn{margin-top:4px}
+@media (max-width:600px){.qrow{grid-template-columns:64px 70px minmax(0,1fr) 30px;padding-bottom:6px;border-bottom:1px solid var(--rule-2)}.qrow .qn{grid-column:1/-1}}
 .cat-dot.sq.tier-mundane{background:transparent!important;box-shadow:inset 0 0 0 1.5px var(--ink-2)}
 @media (max-width:600px){.icard-top>.ref,.icard-top>[data-act=delItem]{order:1}.icard-top>.icard-nm{flex:1 1 calc(100% - 76px);min-width:0}.icard-top>select{order:2;flex:1 1 30%;min-width:0}}.ienh-note{margin-top:2px;font-size:12.5px}.ienh-ref{margin:0 0 6px;font-size:14px}
 .ib.md{width:28px;height:28px}.ib.sm{width:24px;height:24px;border-radius:6px}.ib.xs{width:20px;height:20px;border-radius:5px}
@@ -454,7 +457,7 @@ kbd{font-family:ui-monospace,monospace;font-size:11px;border:1px solid var(--rul
 .w-ph{display:flex;align-items:center;justify-content:center;font-family:var(--f-label);font-weight:700;font-size:18px;background:var(--rule-2);color:var(--ink-2)}
 .w-t{display:flex;flex-direction:column;min-width:0;flex:1}.w-t b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.w-t .hint{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .w-head{display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px;align-items:start}
-.w-imgcol{display:grid;gap:6px}
+.w-imgcol{display:grid;gap:6px;min-width:0}.w-imgcol .btn{white-space:normal;text-align:center}
 .w-img{aspect-ratio:1;border:2px solid var(--ink);position:relative;overflow:hidden;background:var(--paper)}
 .w-img img{width:100%;height:100%;object-fit:cover;display:block;cursor:zoom-in}
 .w-sec{border-top:1px solid var(--rule-2);padding-top:10px}
