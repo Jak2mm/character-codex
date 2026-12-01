@@ -1,5 +1,19 @@
 [
  {
+  "v": "0.6.11",
+  "date": "2026-12-01",
+  "title": "3.5 item tiers, default item pictures and +1 weapons and armor",
+  "items": [
+   "Items use the 3.5 magic item tiers: Minor (grey), Medium (green) and Major (blue), plus Artifact (purple). Non-magic items show as Mundane.",
+   "Each item works out its own tier the way the 3.5 random tables place it. Weapons and armor go by their bonus (+1 Minor, +2 and +3 Medium, +4 and +5 Major). Potions, wands and scrolls go by spell level. Rings, wondrous items, rods and staffs go by price. You can still choose a tier yourself for any item.",
+   "Default item pictures for weapons, armor, potions, wondrous items and more. They show on the Items page, in the Gear box, in item info popups and when choosing an item to add. +1 and masterwork versions use the plain item's picture, and you can still upload your own.",
+   "Weapons, armor and shields have an Enhancement choice: Normal, Masterwork or +1 to +5. The item stays the same item, renamed (for example Longsword +1), instead of becoming a custom item.",
+   "The price follows the 3.5 rules: masterwork adds 300 gp for weapons or 150 gp for armor, and +1 to +5 adds the bonus squared × 2,000 gp (weapons) or × 1,000 gp (armor). The card shows how the price adds up.",
+   "Stats follow too: a wielded weapon gets the bonus on attack and damage (masterwork: +1 to attack), and worn armor or shields get the bonus to AC with an armor check penalty 1 lower.",
+   "Item info now works for +1 to +5 weapons and armor and for versions of magic items such as Ring of Protection +3, and prices come from the item's own price list (for example Belt of Giant Strength +6 is 36,000 gp)."
+  ]
+ },
+ {
   "v": "0.6.10",
   "date": "2026-11-23",
   "title": "Alphabetical menus, quest colours and pages that remember where you were",
