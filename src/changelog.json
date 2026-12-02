@@ -1,5 +1,18 @@
 [
  {
+  "v": "0.6.13",
+  "date": "2026-12-03",
+  "title": "Rearrange lists, option pop-ups and more weapon pictures",
+  "items": [
+   "Rearrange: Special abilities, Feats, Spells, Items and Mundane items have a Rearrange button. Drag a row by its ⠿ handle, or use the ↑ ↓ arrows (they work on phones too), then press Done. Spells move within their level. Items get a new Your order sort.",
+   "Attack options in Compact view: point at an option to see a pop-up describing it.",
+   "Options → App: turn pop-up descriptions on or off (this device). With them off, clicking a name still opens its description.",
+   "48 more weapon and shield pictures, from axes, bows and polearms to whips, slings and spiked armor.",
+   "Notes → Maps: the map list shows 5 maps before it scrolls, on computers and phones.",
+   "Add item: ammunition is listed once instead of under every bow and crossbow (Arrows were shown 4 times, crossbow bolts twice)."
+  ]
+ },
+ {
   "v": "0.6.12",
   "date": "2026-12-02",
   "title": "Mundane items list, +1 when adding, and religion symbols",

@@ -67,6 +67,11 @@ button,input,select,textarea{font:inherit;color:inherit}
 .ib.mundane{background:var(--sheet)!important;color:var(--ink-2);box-shadow:0 1px 2px rgba(0,0,0,.18),inset 0 0 0 1.5px var(--rule)}
 .ref-art{float:right;width:110px;height:110px;object-fit:cover;border-radius:8px;margin:0 0 8px 12px;border:1px solid var(--rule);background:#fff}
 .ienh{font-weight:700}
+.rr{display:inline-flex;align-items:center;gap:2px;margin-right:6px;vertical-align:middle;flex:none}.rr-grip{cursor:grab;font-size:18px;line-height:1;color:var(--ink-2);padding:2px 4px;user-select:none}
+.rr-b{padding:0 6px;min-width:26px;font-size:14px}[data-rr-row]{transition:box-shadow .12s}.rr-dragging{opacity:.5}
+.rr-over{box-shadow:inset 0 3px 0 var(--accent)}.rr-over.rr-below{box-shadow:inset 0 -3px 0 var(--accent)}
+.qrow.rr-on{grid-template-columns:auto minmax(0,1fr) 72px 80px 110px 30px}
+@media (max-width:600px){.qrow.rr-on{grid-template-columns:64px 70px minmax(0,1fr) 30px}.qrow.rr-on>.rr{grid-column:1/-1}}
 .rel-spell{margin-top:6px;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;font-size:14px;padding:6px 8px;border-radius:var(--r-sm);background:var(--accent-soft);color:var(--ink)}
 .qrow{display:grid;grid-template-columns:minmax(0,1fr) 72px 80px 110px 30px;gap:8px;align-items:start}.qrow .qn{margin-top:0}.qrow>.btn{margin-top:4px}
 @media (max-width:600px){.qrow{grid-template-columns:64px 70px minmax(0,1fr) 30px;padding-bottom:6px;border-bottom:1px solid var(--rule-2)}.qrow .qn{grid-column:1/-1}}
@@ -418,7 +423,7 @@ kbd{font-family:ui-monospace,monospace;font-size:11px;border:1px solid var(--rul
 
 /* maps */
 .map-grid{grid-template-columns:minmax(220px,300px) minmax(0,1fr)}
-.map-list{max-height:30vh;overflow-y:auto;border-bottom:1px solid var(--rule)}
+.map-list{max-height:calc(5 * 54px + 2px);overflow-y:auto;border-bottom:1px solid var(--rule)}.map-list .w-item{min-height:54px}
 .pin-src{overflow-y:auto;min-height:0;flex:1}
 .pin-drag{cursor:grab}
 .seg{display:flex;gap:2px;padding:6px 10px 0;flex-wrap:wrap}
@@ -489,7 +494,7 @@ kbd{font-family:ui-monospace,monospace;font-size:11px;border:1px solid var(--rul
 .notes-help{margin:0;padding:10px 12px;border-bottom:1px solid var(--rule-2);background:var(--accent-soft);font-size:14px;line-height:1.5}
 .notes-help code{background:var(--sheet);border:1px solid var(--rule);padding:0 4px;font-size:13px}
 .ref.wl-pc{border-bottom-color:var(--warn);color:var(--warn)} .ref.wl-loc{border-bottom-color:var(--good);color:var(--good)} .ref.wl-fac{border-bottom-color:var(--gold);color:var(--gold)} .ref.wl-key{border-bottom-color:var(--accent);color:var(--accent);font-weight:700} .ref.wl-rel{border-bottom-color:var(--accent);color:var(--accent);font-style:italic}
-@media (max-width:860px){.w-grid{grid-template-columns:minmax(0,1fr)}.w-side{position:static;max-height:40vh}}
+@media (max-width:860px){.w-grid{grid-template-columns:minmax(0,1fr)}.w-side{position:static;max-height:40vh}.map-grid .w-side{max-height:none}.map-grid .pin-src{max-height:40vh;overflow-y:auto}}
 @media (max-width:520px){.w-head{grid-template-columns:minmax(0,1fr)}.w-imgcol{max-width:150px;margin:0 auto;width:100%}}
 
 /* hands & ammo */
