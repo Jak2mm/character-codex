@@ -1,14 +1,29 @@
 {
- "version": "0.6.12",
- "date": "2026-12-02",
- "title": "Mundane items list, +1 when adding, and religion symbols",
+ "version": "0.6.13",
+ "date": "2026-12-03",
+ "title": "Rearrange lists, option pop-ups and more weapon pictures",
  "items": [
-  "Items page: a Mundane items list at the bottom for everyday things like bread or a cooking pot. Each line has a name, quantity, weight and cost, and + Add starts another line. These items count toward your load like any other item.",
-  "Add item: when you choose a weapon, armor or shield, an Enhancement menu (Normal, Masterwork, +1 to +5) adds it straight as, for example, Longsword +2. The preview shows the 3.5 price and what the bonus does.",
-  "Religions: holy symbol pictures for 40 gods, including Pelor, St. Cuthbert, Moradin, Sel\u00fbne, Helm and Tymora. A picture only appears once you add that religion yourself, and you can still upload your own.",
-  "Religions: after you type a name, a close match is offered as the spelling (for example Pellor \u2192 Pelor, Selune \u2192 Sel\u00fbne), and choosing it also fixes the name wherever you've mentioned it."
+  "Rearrange: Special abilities, Feats, Spells, Items and Mundane items have a Rearrange button. Drag a row by its \u283f handle, or use the \u2191 \u2193 arrows (they work on phones too), then press Done. Spells move within their level. Items get a new Your order sort.",
+  "Attack options in Compact view: point at an option to see a pop-up describing it.",
+  "Options \u2192 App: turn pop-up descriptions on or off (this device). With them off, clicking a name still opens its description.",
+  "48 more weapon and shield pictures, from axes, bows and polearms to whips, slings and spiked armor.",
+  "Notes \u2192 Maps: the map list shows 5 maps before it scrolls, on computers and phones.",
+  "Add item: ammunition is listed once instead of under every bow and crossbow (Arrows were shown 4 times, crossbow bolts twice)."
  ],
  "changelog": [
+  {
+   "v": "0.6.13",
+   "date": "2026-12-03",
+   "title": "Rearrange lists, option pop-ups and more weapon pictures",
+   "items": [
+    "Rearrange: Special abilities, Feats, Spells, Items and Mundane items have a Rearrange button. Drag a row by its \u283f handle, or use the \u2191 \u2193 arrows (they work on phones too), then press Done. Spells move within their level. Items get a new Your order sort.",
+    "Attack options in Compact view: point at an option to see a pop-up describing it.",
+    "Options \u2192 App: turn pop-up descriptions on or off (this device). With them off, clicking a name still opens its description.",
+    "48 more weapon and shield pictures, from axes, bows and polearms to whips, slings and spiked armor.",
+    "Notes \u2192 Maps: the map list shows 5 maps before it scrolls, on computers and phones.",
+    "Add item: ammunition is listed once instead of under every bow and crossbow (Arrows were shown 4 times, crossbow bolts twice)."
+   ]
+  },
   {
    "v": "0.6.12",
    "date": "2026-12-02",
@@ -122,15 +137,6 @@
    "items": [
     "Updates: Options shows this version and whether a newer one is out, with an Update button and this change log.",
     "Painted background for the Paladin theme. Bright pictures are dimmed a little in dark mode so text stays easy to read."
-   ]
-  },
-  {
-   "v": "0.6.3",
-   "date": "2026-11-20",
-   "title": "See-through boxes",
-   "items": [
-    "Painted backgrounds show through the boxes, top bar and menu, with text kept easy to read.",
-    "Full-width top bar and tidier page tabs."
    ]
   }
  ]

@@ -49,6 +49,8 @@ Character Codex grew out of the [3.5 Character Codex](https://github.com/Jak2mm/
 - **Item cards.** The Items page has Full view (a full-width box per item with a picture you click to enlarge, upload, adjust or reset) and Compact view (one line each). Default pictures show for many items (src/item-art). A type icon sits on each item's corner, coloured by its 3.5 tier: Minor, Medium, Major or Artifact (Mundane for non-magic items), worked out from the 3.5 rules until you choose one.
 - **+1 weapons and armor.** Weapons, armor and shields can be made masterwork or +1 to +5 from their card; the name, price and attack or AC follow the 3.5 rules. The Add item list offers the same choice before you add one.
 - **Mundane items.** A quick list at the bottom of the Items page for everyday things (name, quantity, weight, cost), with + to add more.
+- **Rearrange.** Special abilities, feats, spells, items and mundane items can be put in your own order by dragging or with ↑ ↓ arrows.
+- **Pop-up descriptions** for spells, feats, items, totals and attack options, which can be turned off in Options.
 - **Religion symbols.** Default holy symbol pictures (src/rel-art) appear on a religion once you add it, and a close match to a known name is offered as the spelling.
 - **Item icons.** Over 50 icons chosen from each item's name (sword, axe, bow, helm, boots, potion, ring, rope…), coin icons on the Money boxes, and item-style cards in the Gear box.
 - **UI scale.** Options → Customise zooms the whole app on that device, 75% to 150%.
