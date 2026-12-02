@@ -49,7 +49,8 @@ function spellClassPanel(c, k, info){
     const meta = sd ? [sd.sch, sd.ct, sd.rng, sd.dur].filter(Boolean).join(' · ') : custom ? [custom.sch, custom.dur].filter(Boolean).join(' · ') : '';
     const left = info.ci.spont ? null : Math.max(0, num(s.prep) - num(s.cast));
     const banned = isProhibited(c, k.n, s), spc = k.n === 'Wizard' && isSpecialSpell(c, k.n, s);
-    return `<div class="sp ${banned ? 'prohib' : ''}"><div>${refA('spell', s.n, s.n, custom ? 'custom' : '')}${s.dom ? ' <span class="pill gold">domain</span>' : ''}${spc ? ' <span class="pill gold">specialty</span>' : ''}${banned ? ' <span class="pill bad" title="Your prohibited school: you can\'t prepare or cast it">prohibited school</span>' : ''}<div class="meta">${esc(meta)}</div>${spellDmgLine(s, info.cl)}</div>
+    const rk = 'spells:' + k.n, rp = 'spells.' + k.n + '.list';
+    return `<div class="sp ${banned ? 'prohib' : ''}"${rrAttr(rk, rp, i, 'L' + L)}><div>${rrCtl(rk, rp, i, 'L' + L)}${refA('spell', s.n, s.n, custom ? 'custom' : '')}${s.dom ? ' <span class="pill gold">domain</span>' : ''}${spc ? ' <span class="pill gold">specialty</span>' : ''}${banned ? ' <span class="pill bad" title="Your prohibited school: you can\'t prepare or cast it">prohibited school</span>' : ''}<div class="meta">${esc(meta)}</div>${spellDmgLine(s, info.cl)}</div>
       <div class="row" style="justify-content:flex-end;gap:4px">
         ${info.ci.spont ? '' : `<span class="hint">prep</span><input type="number" style="width:52px" data-k="spells.${k.n}.list.${i}.prep" data-num="1" data-rerender="1" id="k-sp-${s.id}" value="${num(s.prep)}" min="0"${lim ? ` max="${num(s.prep) + prepRoom(c, k.n, num(s.lvl), s, i)}"` : ''}><span class="pill ${left ? 'acc' : ''}">${left} left</span>`}
         <button class="btn sm pri" data-act="cast" data-cls="${k.n}" data-i="${i}">Cast</button>
@@ -66,7 +67,7 @@ function spellClassPanel(c, k, info){
         <span><span class="cap">Type</span> <b>${info.ci.spont ? 'Spontaneous (spells known)' : 'Prepared'}</b></span>${info.ci.spont ? '' : `<label class="mini prep-lim" title="When on, you can only prepare as many spells as you have spell slots (3.5 rules). Turn off for house rules or special cases such as a specialist wizard's extra slot."><input type="checkbox" data-k="prepLimit" data-rerender="1" ${lim ? 'checked' : ''}> Limit prepared spells to slots</label>`}${D.asf && ['Bard','Sorcerer','Wizard'].includes(k.n) ? `<span class="pill warn">Arcane spell failure ${D.asf}%</span>` : ''}</div>
       <div class="slots">${slots}</div>${knownLine}${domains}${wizRow}</div>
     <div class="list" style="border-top:1px solid var(--rule)">${list || `<div class="empty">No spells on your list yet. <b>Add spells</b> opens the ${esc(k.n.toLowerCase())} spell list with full descriptions.</div>`}</div>`,
-    `<button class="btn sm pri" data-act="addSpell" data-cls="${k.n}">Add spells</button><button class="btn sm" data-act="rest" data-cls="${k.n}" title="Restore all slots and prepared spells">Rest</button>`);
+    `${book.list.length > 1 ? rrButton('spells:' + k.n) : ''}<button class="btn sm pri" data-act="addSpell" data-cls="${k.n}">Add spells</button><button class="btn sm" data-act="rest" data-cls="${k.n}" title="Restore all slots and prepared spells">Rest</button>`);
 }
 
 // ===================== TRACKER TAB =====================
@@ -163,7 +164,7 @@ function drawLoad(c, D){
 // ---- item types (for sorting and the colour stripe on each item) ----
 const ITEM_CATS = {weapon: ['Weapons', '#b23a3a'], armor: ['Armor & shields', '#3f6aa8'], ammo: ['Ammunition', '#8a6d3b'], potion: ['Potions & oils', '#2e8b57'],
   scroll: ['Scrolls', '#c27c0e'], wand: ['Wands, staffs & rods', '#7b4fa0'], magic: ['Rings & wondrous items', '#c2407a'], gear: ['Gear', '#6b7280'], treasure: ['Treasure', '#b8960c']};
-const ITEM_SORTS = {type: 'Type', loc: 'Where it is', name: 'Name (A–Z)', weight: 'Weight (heaviest first)', value: 'Value (most valuable first)'};
+const ITEM_SORTS = {custom: 'Your order', type: 'Type', loc: 'Where it is', name: 'Name (A–Z)', weight: 'Weight (heaviest first)', value: 'Value (most valuable first)'};
 function itemCat(it){
   const n = String(it.n || '').toLowerCase().trim(), L = it.lib ? libById(it.lib) : null;
   if (L){ if (L.kind === 'weapon') return 'weapon'; if (L.kind === 'armor' || L.kind === 'shield') return 'armor'; if (L.kind === 'ammo') return 'ammo';
@@ -206,14 +207,15 @@ function itemValue(it){
   return v;
 }
 function renderItems(c){
+  if (APP.rearr.items && c.itemSort !== 'custom') APP.rearr.items = false; // Rearrange only works in your own order
   const sort = ITEM_SORTS[c.itemSort] ? c.itemSort : 'type', view = c.itemView === 'compact' ? 'compact' : 'full';
   const wt = it => num(it.w) * num(it.qty || 1), lb = v => Math.round(v * 100) / 100;
   const opt = (v, l, cur) => `<option value="${v}" ${v === cur ? 'selected' : ''}>${esc(l)}</option>`;
   const card = it => { const i = c.items.indexOf(it), r = itemRarity(it), t = itemType(it), own = it.img && IMG.src(it.img);
       const has = it.t === 'custom' ? !!libById(it.lib) || !!libByName('item', it.n) : !!getRef('item', it.n);
-      return `<div class="icard" id="item-${it.id}" style="--rc:${RARITY[r][1]}">${itemIcon(it, 'md')}
+      return `<div class="icard" id="item-${it.id}" style="--rc:${RARITY[r][1]}"${rrAttr('items', 'items', i, 'main')}>${itemIcon(it, 'md')}
         <button class="ipic ${own ? 'own' : ''}" data-act="itemPicView" data-id="${it.id}" title="Show picture" aria-label="Show picture of ${esc(it.n || 'item')}">${itemPic(it)}</button>
-        <div class="icard-body"><div class="icard-top"><div class="icard-nm">${I('items.' + i + '.n', it.n, 'class="inm" aria-label="Item name" data-rerender="1"')}</div>
+        <div class="icard-body"><div class="icard-top">${rrCtl('items', 'items', i, 'main')}<div class="icard-nm">${I('items.' + i + '.n', it.n, 'class="inm" aria-label="Item name" data-rerender="1"')}</div>
             <select class="irar" data-k="items.${i}.rarity" data-rerender="1" aria-label="Tier (3.5 rules)" title="Minor, Medium or Major magic item (3.5 rules), worked out automatically until you choose" style="--rc:${RARITY[r][2]}">${opt('', (RARITY[it.rarity] ? 'Work it out (3.5 rules)' : RARITY[r][0] + ' (auto)'), it.rarity || '')}${Object.entries(RARITY).map(([k, v]) => opt(k, v[0], it.rarity || '')).join('')}</select>
             <select class="ityp" data-k="items.${i}.icat" data-rerender="1" aria-label="Item type">${opt('', it.icat ? 'Work out the type' : ITEM_TYPE_NAMES[t], it.icat || '')}${Object.entries(ITEM_TYPE_NAMES).map(([k, v]) => opt(k, v, it.icat || '')).join('')}</select>${enhSelect(c, it)}
             ${has ? refA(it.lib ? 'custom' : 'item', it.lib || it.n, 'ⓘ', it.lib ? 'custom' : '') : ''}<button class="btn ghost sm" data-act="delItem" data-id="${it.id}" aria-label="Remove item">✕</button></div>
@@ -223,7 +225,7 @@ function renderItems(c){
             <label class="it-f loc">${S('items.' + i + '.loc', it.loc || 'carried', Object.entries(LOCS), 'data-rerender="1" aria-label="Location"')}<span>Where</span></label>
             <div class="it-note">${I('items.' + i + '.note', it.note, 'placeholder="Notes, charges, who carries it…" aria-label="Notes"')}</div></div>${enhLine(it)}${itemBonusLine(c, it)}</div></div>`; };
   const row = it => { const r = itemRarity(it), t = itemType(it);
-      return `<div class="irow" id="item-${it.id}">${itemIcon(it, 'sm')}<span class="n"><a href="#" data-act="itemOpen" data-id="${it.id}" title="Open in Full view">${esc(it.n || 'Unnamed item')}</a>${num(it.qty ?? 1) !== 1 ? ` <small class="q">×${num(it.qty)}</small>` : ''}<small style="color:${RARITY[r][2]}">${RARITY[r][0]}</small></span>
+      const ii = c.items.indexOf(it); return `<div class="irow" id="item-${it.id}"${rrAttr('items', 'items', ii, 'main')}>${itemIcon(it, 'sm')}<span class="n">${rrCtl('items', 'items', ii, 'main')}<a href="#" data-act="itemOpen" data-id="${it.id}" title="Open in Full view">${esc(it.n || 'Unnamed item')}</a>${num(it.qty ?? 1) !== 1 ? ` <small class="q">×${num(it.qty)}</small>` : ''}<small style="color:${RARITY[r][2]}">${RARITY[r][0]}</small></span>
         <span class="r">${lb(wt(it))} lb.</span><span class="r hide-s">${esc((LOCS[it.loc || 'carried'] || '').split(/[ (/]/)[0])}</span><span class="r hide-s">${esc(ITEM_TYPE_NAMES[t])}</span><span class="acts">${compactActs(c, it)}</span></div>`; };
   const list = its => view === 'full' ? `<div class="icards">${its.map(card).join('')}</div>` : its.map(row).join('');
   const byName = (a, b) => String(a.n || '~').localeCompare(String(b.n || '~'));
@@ -234,13 +236,14 @@ function renderItems(c){
   else if (sort === 'type') groups = Object.keys(ITEM_CATS).map(k => { const its = main.filter(i => itemType(i) === k).sort(byName); return its.length ? head(ITEM_CATS[k][0], its) + list(its) : ''; }).join('');
   else if (sort === 'loc') groups = Object.keys(LOCS).map(loc => { const its = main.filter(i => (i.loc || 'carried') === loc).sort((a, b) => Object.keys(ITEM_CATS).indexOf(itemType(a)) - Object.keys(ITEM_CATS).indexOf(itemType(b)) || byName(a, b));
       return its.length ? head(LOCS[loc], its, loc === 'stored' || loc === 'mount' ? ' · not counted' : '') + list(its) : ''; }).join('');
+  else if (sort === 'custom') groups = list(main);
   else groups = list([...main].sort(sort === 'name' ? byName : sort === 'weight' ? (a, b) => wt(b) - wt(a) || byName(a, b)
       : (a, b) => { const va = itemValue(a), vb = itemValue(b); return (vb === '' ? -1 : vb * num(b.qty || 1)) - (va === '' ? -1 : va * num(a.qty || 1)) || byName(a, b); }));
   const tools = main.length ? `<div class="pb row it-tools"><label class="row" style="gap:6px"><span class="cap">Sort by</span><select data-k="itemSort" data-rerender="1" aria-label="Sort items by">${Object.entries(ITEM_SORTS).map(([v, l]) => `<option value="${v}" ${v === sort ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
       <div class="seg" role="radiogroup" aria-label="View">${[['full', 'Full'], ['compact', 'Compact']].map(([v, l]) => `<button class="${view === v ? 'on' : ''}" data-act="itemView" data-v="${v}" role="radio" aria-checked="${view === v}">${l}</button>`).join('')}</div>
       <span class="cat-legend"><span class="cap">Tier</span>${Object.entries(RARITY).map(([k, [l, col]]) => `<span><i class="cat-dot sq tier-${k}" style="--cat:${col}" aria-hidden="true"></i>${l}</span>`).join('')}</span></div>` : '';
   const items = panel('Equipment', `${tools}<div class="list ${view === 'full' ? 'ilist-full' : 'ilist-compact'}">${groups || '<div class="empty">Your pack is empty. <b>Add item</b> browses SRD weapons, armor, gear and magic items with weights and descriptions; <b>New custom item</b> makes your own.</div>'}</div>`,
-    `<button class="btn sm pri" data-act="addItem">Add item</button><button class="btn sm gold" data-act="newCustomItem">New custom item</button>`);
+    `${main.length > 1 ? rrButton('items') : ''}<button class="btn sm pri" data-act="addItem">Add item</button><button class="btn sm gold" data-act="newCustomItem">New custom item</button>`);
   const coins = panel('Money &amp; load', `<div class="pb grid" style="gap:12px">
       <div class="coins">${['pp','gp','sp','cp'].map(k => `<label class="coin-f">${coinIcon(k, 26)}<span class="coin-in"><span class="cap">${COIN[k][0]} (${k})</span>${N('coins.' + k, c.coins[k], `min="0" data-rerender="1" aria-label="${COIN[k][0]} pieces"`)}</span></label>`).join('')}</div>
       <div class="row hint" style="justify-content:space-between"><span>Total value ≈ <b>${(num(c.coins.pp) * 10 + num(c.coins.gp) + num(c.coins.sp) / 10 + num(c.coins.cp) / 100).toLocaleString(undefined, {maximumFractionDigits:2})} gp</b></span>
@@ -256,13 +259,13 @@ function quickItemsPanel(c){
   const q = c.items.filter(i => i.quick), lb = v => Math.round(v * 100) / 100;
   const tw = q.reduce((s, i) => s + num(i.w) * num(i.qty ?? 1), 0);
   const row = it => { const i = c.items.indexOf(it);
-    return `<div class="qrow" id="item-${it.id}">${I('items.' + i + '.n', it.n, 'placeholder="Item, e.g. Bread" aria-label="Item name" class="qn"')}
+    return `<div class="qrow ${rrOn('quick') ? 'rr-on' : ''}" id="item-${it.id}"${rrAttr('quick', 'items', i, 'quick')}>${rrCtl('quick', 'items', i, 'quick')}${I('items.' + i + '.n', it.n, 'placeholder="Item, e.g. Bread" aria-label="Item name" class="qn"')}
       <label class="it-f">${N('items.' + i + '.qty', it.qty, 'min="0" aria-label="Quantity" data-rerender="1"')}<span>Qty</span></label>
       <label class="it-f">${N('items.' + i + '.w', it.w, 'min="0" step="0.25" aria-label="Weight each" data-rerender="1"')}<span>Lb. each</span></label>
       <label class="it-f qcost">${I('items.' + i + '.cost', it.cost, 'placeholder="e.g. 2 sp" aria-label="Cost each"')}<span>Cost each</span></label>
       <button class="btn ghost sm" data-act="delItem" data-id="${it.id}" aria-label="Remove ${esc(it.n || 'item')}">✕</button></div>`; };
   return panel('Mundane items', `<div class="pb grid" style="gap:6px">${q.length ? q.map(row).join('') : '<p class="hint" style="margin:0">Everyday things that don\'t need a full card: food, a cooking pot, a letter, souvenirs. Press + to add one.</p>'}
-      <div class="row" style="justify-content:space-between"><button class="btn sm pri qadd" data-act="quickAdd" aria-label="Add a mundane item">+ Add</button>${q.length ? `<span class="hint">${q.length} item${q.length === 1 ? '' : 's'} · ${lb(tw)} lb.</span>` : ''}</div></div>`);
+      <div class="row" style="justify-content:space-between"><button class="btn sm pri qadd" data-act="quickAdd" aria-label="Add a mundane item">+ Add</button>${q.length ? `<span class="hint">${q.length} item${q.length === 1 ? '' : 's'} · ${lb(tw)} lb.</span>` : ''}</div></div>`, q.length > 1 ? rrButton('quick') : '');
 }
 
 afterRenderHooks.push(() => { if (!APP.focusQuick) return; const el = document.querySelector(`#item-${APP.focusQuick} .qn`); APP.focusQuick = null; if (el) el.focus(); });

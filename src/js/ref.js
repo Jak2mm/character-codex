@@ -66,6 +66,8 @@ function getRefBase(type, name){
       for (const t of ['weapon','armor','gear','magic','consumable']){ const r = getRefBase(t, name); if (r) return r; }
       const L = libByName('item', name); return L ? customRef(L) : null; }
     case 'custom': { const L = libById(name); return L ? customRef(L) : null; }
+    case 'opt': { const d = optDefs(APP_cur()).find(x => x.id === name); if (!d) return null;
+      return {title: d.label, sub: {Situation: 'Situation', Class: 'Your class', Feats: 'Your feat'}[d.g] || 'Attack option', html: `<p style="margin:0">${esc(d.desc)}</p>${d.round ? '<p class="hint" style="margin:6px 0 0">Switches off when the round moves on.</p>' : ''}${d.n ? '<p class="hint" style="margin:6px 0 0">Choose how much in the menu.</p>' : ''}`}; }
     case 'bd': {
       const r = (D.res || {})[name]; let w = (D.why || {})[name]; if (!w && name.startsWith('slot:')) w = slotWhy(name); if (!r && !w) return null;
       const LBL = {'ab.':'Ability score', 'sv.':'Saving throw', 'sk.':'Skill', 'atk:':'Attack roll', 'dmg:':'Damage', 'ac.armor':'Armor bonus to AC', 'ac.shield':'Shield bonus to AC', 'ac.natural':'Natural armor', 'ac.other':'Other AC bonuses',
@@ -109,6 +111,9 @@ const refA = (type, name, label, cls='') => `<span class="ref ${cls}" tabindex="
 
 // ===================== TOOLTIP =====================
 const tipEl = document.getElementById('tip'); let tipFor = null;
+// Options → App: pop-up descriptions on hover can be turned off (this device). Clicking a name still opens it.
+const TIPS_KEY = 'ccodex-tips';
+const tipsOn = () => lsGet(TIPS_KEY) !== false;
 function showTip(el, x, y){
   const r = getRef(el.dataset.ref, el.dataset.name); if (!r){ hideTip(); return; }
   tipFor = el;
@@ -121,9 +126,9 @@ function placeTip(x, y){
   tipEl.style.left = L + 'px'; tipEl.style.top = T + 'px';
 }
 function hideTip(){ tipEl.hidden = true; tipFor = null; }
-document.addEventListener('mouseover', e => { const el = e.target.closest('[data-ref]'); if (el && matchMedia('(hover:hover)').matches){ if (el !== tipFor) showTip(el, e.clientX, e.clientY); } else if (tipFor && !e.target.closest('#tip')) hideTip(); });
+document.addEventListener('mouseover', e => { const el = e.target.closest('[data-ref]'); if (el && tipsOn() && matchMedia('(hover:hover)').matches){ if (el !== tipFor) showTip(el, e.clientX, e.clientY); } else if (tipFor && !e.target.closest('#tip')) hideTip(); });
 document.addEventListener('mousemove', e => { if (tipFor && !tipEl.hidden) placeTip(e.clientX, e.clientY); });
-document.addEventListener('focusin', e => { const el = e.target.closest('[data-ref]'); if (el && el.classList.contains('ref')){ const b = el.getBoundingClientRect(); showTip(el, b.left, b.bottom); } });
+document.addEventListener('focusin', e => { const el = e.target.closest('[data-ref]'); if (el && tipsOn() && el.classList.contains('ref')){ const b = el.getBoundingClientRect(); showTip(el, b.left, b.bottom); } });
 document.addEventListener('focusout', e => { if (e.target.closest('[data-ref]')) hideTip(); });
 document.addEventListener('scroll', hideTip, true);
 // click / tap opens a full detail modal

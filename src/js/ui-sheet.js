@@ -215,14 +215,14 @@ function sheetPanels35(c){
   const attacks = panel('Attacks', (c.attacks.length ? handsSummary(c) : '') + (atks || `<div class="empty">No attacks yet. <b>Add weapon</b> picks from the SRD weapon table (damage, critical and range fill in), or add a blank one for spells, natural attacks or homebrew.</div>`),
     `<button class="btn sm pri" data-act="addAtk">Add weapon</button><button class="btn sm" data-act="addAtkBlank">Add blank</button>`);
 
-  const abilsList = c.abilities.map((f, i) => `<div class="li" style="grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) 30px">
-     <div>${f.ref ? refA(f.ref.startsWith('custom:') ? 'custom' : 'feature', f.ref.replace(/^custom:/, ''), f.n, f.ref.startsWith('custom:') ? 'custom' : '') : `<b>${esc(f.n)}</b>`}<div class="hint">${esc(f.src || '')}</div></div>
+  const abilsList = c.abilities.map((f, i) => `<div class="li" style="grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) 30px"${rrAttr('abil', 'abilities', i)}>
+     <div>${rrCtl('abil', 'abilities', i)}${f.ref ? refA(f.ref.startsWith('custom:') ? 'custom' : 'feature', f.ref.replace(/^custom:/, ''), f.n, f.ref.startsWith('custom:') ? 'custom' : '') : `<b>${esc(f.n)}</b>`}<div class="hint">${esc(f.src || '')}</div></div>
      <div>${I('abilities.' + i + '.note', f.note, 'placeholder="Uses / notes (e.g. 3/day, +2d6)"')}</div>
      <button class="btn ghost sm" data-act="delAbil" data-i="${i}" aria-label="Remove">✕</button></div>`).join('');
   const race = raceData(c.race);
   const special = panel('Special abilities &amp; class features', `<div class="list">${abilsList || '<div class="empty">Add class features (rage, sneak attack, turn undead…) from your classes, or your own.</div>'}${renderItemAbilities(c)}</div>
      ${race ? `<div class="pb" style="border-top:1px solid var(--rule-2)"><div class="cap">Racial traits — ${refA('race', race.n)}</div><p class="hint" style="margin:4px 0 0">Hover or tap the race name for the full list of ${esc(race.n.toLowerCase())} traits.</p></div>` : ''}`,
-     `<button class="btn sm pri" data-act="addFeature">Add feature</button>`);
+     `${c.abilities.length > 1 ? rrButton('abil') : ''}<button class="btn sm pri" data-act="addFeature">Add feature</button>`);
   const bonusP = renderBonusPanel(c);
   const langs = panel('Languages', `<div class="pb">${T('languages', c.languages, 'style="min-height:60px"')}</div>`);
 
@@ -244,11 +244,11 @@ function renderSkills(c){
   const skills = panel('Skills', `<div class="pb row" style="justify-content:space-between;padding-bottom:4px"><span class="hint">Max ranks ${OT('maxRanks')} (class) / ${OT('maxCross')} (cross-class) · ${refA('gloss', 'Skillpts', 'how points work')}</span><span class="pill" id="skPts" data-ref="bd" data-name="skillPts"></span></div>
     <div class="tbl-wrap"><table class="st"><thead><tr><th>Skill</th><th title="Class skill">CS</th><th>Key</th><th>Total</th><th>Ability</th><th>Ranks</th><th>Misc</th><th title="Typed bonuses (items, feats, race, synergy, spells)">Bonus</th><th>Armor</th><th></th></tr></thead><tbody>${rows.join('')}</tbody></table></div>
     <p class="hint pb" style="margin:0">Filled square = class skill for one of your classes. Faded rows are trained-only skills with no ranks. Click a total to roll.</p>`);
-  const feats = panel('Feats', `<div class="pb" style="padding-bottom:0"><span class="pill acc has-why" id="featPts" data-ref="bd" data-name="featSlots"></span></div><div class="list">${c.feats.map((f, i) => `<div class="li" style="grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) 30px">
-      <div>${refA(f.custom ? 'custom' : 'feat', f.custom || f.n, f.n, f.custom ? 'custom' : '')}<div class="hint">${esc((IDX.feats.get(f.n.toLowerCase()) || {}).t || (f.custom ? 'Custom' : ''))}</div></div>
+  const feats = panel('Feats', `<div class="pb" style="padding-bottom:0"><span class="pill acc has-why" id="featPts" data-ref="bd" data-name="featSlots"></span></div><div class="list">${c.feats.map((f, i) => `<div class="li" style="grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) 30px"${rrAttr('feats', 'feats', i)}>
+      <div>${rrCtl('feats', 'feats', i)}${refA(f.custom ? 'custom' : 'feat', f.custom || f.n, f.n, f.custom ? 'custom' : '')}<div class="hint">${esc((IDX.feats.get(f.n.toLowerCase()) || {}).t || (f.custom ? 'Custom' : ''))}</div></div>
       <div>${I('feats.' + i + '.note', f.note, 'placeholder="' + (FEAT_CHOICE[normKey(f.n)] === 'weapon' ? 'Which weapon? (e.g. longsword)' : FEAT_CHOICE[normKey(f.n)] === 'skill' ? 'Which skill? (e.g. Hide)' : 'Notes') + '"')}${featHint(c, f)}</div>
       <button class="btn ghost sm" data-act="delFeat" data-i="${i}" aria-label="Remove feat">✕</button></div>`).join('') || '<div class="empty">No feats yet. <b>Add feat</b> lets you browse every SRD feat with its prerequisites and benefit.</div>'}</div>`,
-    `<button class="btn sm pri" data-act="addFeat">Add feat</button>`);
+    `${c.feats.length > 1 ? rrButton('feats') : ''}<button class="btn sm pri" data-act="addFeat">Add feat</button>`);
   return `<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));align-items:start">${skills}${feats}</div>`;
 }
 function skillTr(key, label, sk, path, x, extra){

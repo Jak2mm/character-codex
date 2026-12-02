@@ -89,8 +89,8 @@ function attackOptionsPanel(c, compact){
   let body;
   if (compact){
     body = `<div class="pb opt-chips">${defs.map(d => d.n
-      ? `<label class="opt-chip ${on(d) ? 'on' : ''}" title="${esc(d.desc)}">${esc(d.label)} ${ctl(d)}</label>`
-      : `<button class="opt-chip ${on(d) ? 'on' : ''}" data-opt="${d.id}" aria-pressed="${on(d)}" title="${esc(d.desc)}">${esc(d.label)}${d.round ? ' <small>this round</small>' : ''}</button>`).join('')}</div>${aooBlock(c, true)}`;
+      ? `<label class="opt-chip ${on(d) ? 'on' : ''}" data-ref="opt" data-name="${d.id}" aria-description="${esc(d.desc)}">${esc(d.label)} ${ctl(d)}</label>`
+      : `<button class="opt-chip ${on(d) ? 'on' : ''}" data-opt="${d.id}" aria-pressed="${on(d)}" data-ref="opt" data-name="${d.id}" aria-description="${esc(d.desc)}">${esc(d.label)}${d.round ? ' <small>this round</small>' : ''}</button>`).join('')}</div>${aooBlock(c, true)}`;
   } else {
     const groups = ['Situation', 'Class', 'Feats'].map(g => { const list = defs.filter(d => d.g === g); if (!list.length) return '';
       return `<div class="splv">${g === 'Feats' ? 'Your feats' : g === 'Class' ? 'Your class' : 'Situation'}</div>` + list.map(d => `<label class="opt-row ${on(d) ? 'on' : ''}">${ctl(d)}<span><b>${esc(d.label)}</b>${d.round ? ' <span class="pill">this round</span>' : ''}<span class="hint">${esc(d.desc)}</span></span></label>`).join(''); }).join('');

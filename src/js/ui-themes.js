@@ -194,6 +194,7 @@ const UI_SCALE_KEY = 'ccodex-uiscale';
 const uiScale = () => { const v = num(lsGet(UI_SCALE_KEY)); return v >= 75 && v <= 150 ? v : 100; };
 function applyUiScale(v = uiScale()){ document.documentElement.style.zoom = v === 100 ? '' : v / 100; const o = document.querySelector('.th-scale-v'); if (o) o.textContent = v + '%'; }
 applyUiScale();
+document.addEventListener('change', e => { if (e.target.id !== 'tips-pref') return; lsSet(TIPS_KEY, e.target.checked); if (!e.target.checked) hideTip(); toast(e.target.checked ? 'Pop-up descriptions are on.' : 'Pop-up descriptions are off. Click a name to open its description.'); });
 document.addEventListener('input', e => { if (e.target.id !== 'uiScale') return; const v = Math.round(num(e.target.value)); lsSet(UI_SCALE_KEY, v); applyUiScale(v); });
 document.addEventListener('click', e => { const b = e.target.closest('[data-uiscale]'); if (!b) return; e.preventDefault(); const v = num(b.dataset.uiscale); lsSet(UI_SCALE_KEY, v); applyUiScale(v); const r = document.getElementById('uiScale'); if (r) r.value = v; });
 const GLASS = {l: 66, d: 58}; // how solid boxes are over a picture by default (light / dark), in %; Customise → Box opacity changes it
@@ -288,6 +289,7 @@ function renderOptionsPage(c){
   const appP = panel('App', `<div class="pb grid" style="gap:14px">
       <div><div class="cap">Light or dark</div><div class="seg" style="padding:6px 0 0" role="radiogroup">${[['auto', 'Match my device'], ['light', 'Light'], ['dark', 'Dark']].map(([v, l]) => `<button class="${mode === v ? 'on' : ''}" data-th="mode" data-v="${v}" role="radio" aria-checked="${mode === v}">${l}</button>`).join('')}</div></div>
       <label class="mini"><input type="checkbox" id="st-pref" ${startPrefOn() ? 'checked' : ''}> Show the start screen when the app opens</label>
+      <label class="mini" title="Descriptions that pop up when you point at a spell, feat, item, total or option. Clicking a name still opens it."><input type="checkbox" id="tips-pref" ${tipsOn() ? 'checked' : ''}> Show pop-up descriptions when pointing at things</label>
       <div><div class="cap">Backups</div><div class="row" style="margin-top:4px"><button class="btn sm" data-st="backup" ${n ? '' : 'disabled'}>Back up all ${n} character${n === 1 ? '' : 's'}</button><label class="btn sm" for="impFile">Restore or import…</label>${canInstall ? '<button class="btn sm" data-st="install">Install app</button>' : ''}</div></div>
       ${saveLocationBlock()}
       ${updatesBlock()}
