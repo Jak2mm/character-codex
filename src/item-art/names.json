@@ -114,5 +114,193 @@
  ],
  "lyre-of-building": [
   "lyre of building"
+ ],
+ "axe-orc-double": [
+  "axe, orc double",
+  "orc double axe"
+ ],
+ "battleaxe": [
+  "battleaxe",
+  "battle axe"
+ ],
+ "bolts-crossbow-10": [
+  "bolts, crossbow (10)",
+  "bolts, crossbow",
+  "crossbow bolts",
+  "bolts",
+  "bolts (5)"
+ ],
+ "bullets-sling-10": [
+  "bullets, sling (10)",
+  "bullets, sling",
+  "sling bullets"
+ ],
+ "chain-spiked": [
+  "chain, spiked",
+  "spiked chain"
+ ],
+ "dart": [
+  "dart",
+  "darts"
+ ],
+ "falchion": [
+  "falchion"
+ ],
+ "flail-heavy": [
+  "flail, heavy",
+  "heavy flail"
+ ],
+ "flail": [
+  "flail",
+  "flail, light",
+  "light flail"
+ ],
+ "gauntlet": [
+  "gauntlet"
+ ],
+ "glaive": [
+  "glaive"
+ ],
+ "greataxe": [
+  "greataxe"
+ ],
+ "greatclub": [
+  "greatclub"
+ ],
+ "guisarme": [
+  "guisarme"
+ ],
+ "halberd": [
+  "halberd"
+ ],
+ "hammer-light": [
+  "hammer, light",
+  "light hammer"
+ ],
+ "handaxe": [
+  "handaxe",
+  "hand axe"
+ ],
+ "kama": [
+  "kama"
+ ],
+ "kukri": [
+  "kukri"
+ ],
+ "lance": [
+  "lance"
+ ],
+ "longspear": [
+  "longspear",
+  "long spear"
+ ],
+ "longbow-composite": [
+  "longbow, composite",
+  "composite longbow"
+ ],
+ "longbow": [
+  "longbow"
+ ],
+ "longsword": [
+  "longsword",
+  "long sword"
+ ],
+ "mace-heavy": [
+  "mace, heavy",
+  "heavy mace"
+ ],
+ "morningstar": [
+  "morningstar",
+  "morning star"
+ ],
+ "nunchaku": [
+  "nunchaku"
+ ],
+ "pick-heavy": [
+  "pick, heavy",
+  "heavy pick"
+ ],
+ "pick-light": [
+  "pick, light",
+  "light pick"
+ ],
+ "quarterstaff": [
+  "quarterstaff"
+ ],
+ "rapier": [
+  "rapier"
+ ],
+ "sap": [
+  "sap"
+ ],
+ "scimitar": [
+  "scimitar"
+ ],
+ "scythe": [
+  "scythe"
+ ],
+ "shield-heavy": [
+  "shield, heavy",
+  "heavy shield",
+  "shield, heavy wooden",
+  "shield, heavy steel",
+  "heavy wooden shield",
+  "heavy steel shield"
+ ],
+ "shield-light": [
+  "shield, light",
+  "light shield",
+  "shield, light wooden",
+  "shield, light steel",
+  "light wooden shield",
+  "light steel shield"
+ ],
+ "shortspear": [
+  "shortspear",
+  "short spear",
+  "spear, short"
+ ],
+ "shortbow-composite": [
+  "shortbow, composite",
+  "composite shortbow"
+ ],
+ "siangham": [
+  "siangham"
+ ],
+ "sling": [
+  "sling"
+ ],
+ "spiked-armor": [
+  "spiked armor",
+  "armor spikes"
+ ],
+ "spiked-shield-light": [
+  "spiked shield, light",
+  "light spiked shield",
+  "spiked shield, heavy",
+  "heavy spiked shield",
+  "shield spikes"
+ ],
+ "sword-bastard": [
+  "sword, bastard",
+  "bastard sword"
+ ],
+ "axe-throwing": [
+  "axe, throwing",
+  "throwing axe"
+ ],
+ "trident": [
+  "trident"
+ ],
+ "waraxe-dwarven": [
+  "waraxe, dwarven",
+  "dwarven waraxe"
+ ],
+ "warhammer": [
+  "warhammer",
+  "war hammer"
+ ],
+ "whip": [
+  "whip"
  ]
 }
